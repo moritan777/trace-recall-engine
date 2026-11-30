@@ -1612,8 +1612,11 @@ def build_response_prompt(user_input: str, activation: ActivationResult, include
     lines.append("励起された単語とthreadは正確な文章記憶ではなく連想の手がかりである。")
     lines.append("複数の入力語が同じthreadを指している場合、そのthreadをより強い手がかりとして扱う。")
     lines.append("Gated Recall Context がある場合は、それを優先し、Suppressed Words は返答の主材料にしない。")
+    lines.append("想起できなかった過去の事実・出来事・人物関係・好み・境界を、推測で補って記憶として作らない。")
+    lines.append("十分な手がかりがない場合は、無理に答えを作らず『思い出せない』『はっきりしない』という不確実さをそのまま表現してよい。")
     lines.append("回答では、必要なら『思い浮かんだ』『つながって出てきた』のように自然な想起として表現する。")
     lines.append("断定しすぎず、自然な想起として短く返す。")
+
     return "\n".join(lines)
 
 
