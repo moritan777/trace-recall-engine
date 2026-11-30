@@ -164,6 +164,7 @@ def main() -> int:
     ap.add_argument("--output", type=Path, default=Path("run/free-conversation-auto-v1.jsonl"))
     ap.add_argument("--console-log", type=Path, default=Path("run/free-conversation-auto-v1-console.log"))
     ap.add_argument("--seed", default="", help="Optional first user utterance. If omitted, simulator starts naturally.")
+    ap.add_argument("--resume", action="store_true", help="Resume from an existing DB/output JSONL up to --turns total turns.")
     args = ap.parse_args()
 
     args.repo_root = args.repo_root.resolve()
@@ -175,10 +176,16 @@ def main() -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.console_log.parent.mkdir(parents=True, exist_ok=True)
 
-    if args.db.exists():
-        raise SystemExit(f"Refusing to reuse existing DB: {args.db}")
-    if args.output.exists():
-        raise SystemExit(f"Refusing to overwrite existing output: {args.output}")
+    if not args.resume:
+        if args.db.exists():
+            raise SystemExit(f"Refusing to reuse existing DB: {args.db}")
+        if args.output.exists():
+            raise SystemExit(f"Refusing to overwrite existing output: {args.output}")
+    else:
+        if not args.db.exists():
+            raise SystemExit(f"Resume DB not found: {args.db}")
+        if not args.output.exists():
+            raise SystemExit(f"Resume output not found: {args.output}")
 
     history: list[dict] = [
         {"role": "system", "content": USER_SIMULATOR_SYSTEM},
@@ -191,12 +198,46 @@ def main() -> int:
         },
     ]
 
-    with args.output.open("w", encoding="utf-8", newline="") as jout, args.console_log.open("w", encoding="utf-8", newline="") as clog:
-        for turn in range(1, args.turns + 1):
+    start_turn = 1
+    if args.resume:
+        existing_records = []
+        with args.output.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    existing_records.append(json.loads(line))
+
+        if existing_records:
+            for record in existing_records:
+                history.append({"role": "assistant", "content": record["user"]})
+                history.append({"role": "user", "content": record["assistant"]})
+            start_turn = int(existing_records[-1]["turn"]) + 1
+
+        if start_turn > args.turns:
+            print(f"Already complete: last turn is {start_turn - 1}, target is {args.turns}.")
+            return 0
+
+        print(f"Resuming from turn {start_turn} ({len(existing_records)} existing turns).")
+
+    file_mode = "a" if args.resume else "w"
+    with args.output.open(file_mode, encoding="utf-8", newline="") as jout, args.console_log.open(file_mode, encoding="utf-8", newline="") as clog:
+        for turn in range(start_turn, args.turns + 1):
             if turn == 1 and args.seed:
                 user_text = args.seed.strip()
             else:
-                user_text = chat_completion(args.user_base_url, args.user_model, history, args.timeout)
+                # User Simulatorは会話生成役なので、API context肥大化を避けるため
+                # system/start instruction + 直近20往復だけを渡す。
+                history_prefix = history[:2]
+                recent_history = history[2:][-40:]
+
+                simulator_messages = history_prefix + recent_history
+
+                user_text = chat_completion(
+                    args.user_base_url,
+                    args.user_model,
+                    simulator_messages,
+                    args.timeout,
+                )
             
             user_text = " ".join(user_text.split())
 
@@ -213,6 +254,7 @@ def main() -> int:
             extractor_fallback_used = (
                 "[warn] LLM word extraction failed, fallback used:" in raw_console
             )
+
             response_fallback_used = (
                 "[warn] LLM response generation failed, fallback used:" in raw_console
             )
@@ -227,6 +269,7 @@ def main() -> int:
                 "extractor_fallback_used": extractor_fallback_used,
                 "response_fallback_used": response_fallback_used,
             }
+
             jout.write(json.dumps(record, ensure_ascii=False) + "\n")
             jout.flush()
 
