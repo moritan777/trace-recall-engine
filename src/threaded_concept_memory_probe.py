@@ -172,6 +172,8 @@ class WordNode:
     seen_count: int
     first_seen: str
     last_seen: str
+    first_seen_turn: int | None = None
+    last_seen_turn: int | None = None
 
 
 @dataclass
@@ -186,6 +188,8 @@ class Thread:
     last_seen: str = ""
     seen_count: int = 1
     created_by: str = "user"
+    created_turn: int | None = None
+    last_seen_turn: int | None = None
 
 
 @dataclass
@@ -233,6 +237,10 @@ class ActivatedThread:
     effective_strength: float = 1.0
     same_key_thread_count: int = 1
     created_by: str = "user"
+    created_turn: int | None = None
+    last_seen_turn: int | None = None
+    age_since_created_turns: int | None = None
+    age_since_seen_turns: int | None = None
 
 
 @dataclass
@@ -269,6 +277,10 @@ class GatedThread:
     effective_strength: float = 1.0
     same_key_thread_count: int = 1
     created_by: str = "user"
+    created_turn: int | None = None
+    last_seen_turn: int | None = None
+    age_since_created_turns: int | None = None
+    age_since_seen_turns: int | None = None
 
 
 @dataclass
@@ -322,6 +334,21 @@ class ThreadedConceptMemoryStore:
             "last_seen": "ALTER TABLE threads ADD COLUMN last_seen TEXT",
             "seen_count": "ALTER TABLE threads ADD COLUMN seen_count INTEGER NOT NULL DEFAULT 1",
             "created_by": "ALTER TABLE threads ADD COLUMN created_by TEXT NOT NULL DEFAULT 'user'",
+            "created_turn": "ALTER TABLE threads ADD COLUMN created_turn INTEGER",
+            "last_seen_turn": "ALTER TABLE threads ADD COLUMN last_seen_turn INTEGER",
+        }
+        for col, sql in migrations.items():
+            if col not in cols:
+                cur.execute(sql)
+        self.conn.commit()
+
+
+    def _ensure_word_columns(self) -> None:
+        cur = self.conn.cursor()
+        cols = {row["name"] for row in cur.execute("PRAGMA table_info(words)").fetchall()}
+        migrations = {
+            "first_seen_turn": "ALTER TABLE words ADD COLUMN first_seen_turn INTEGER",
+            "last_seen_turn": "ALTER TABLE words ADD COLUMN last_seen_turn INTEGER",
         }
         for col, sql in migrations.items():
             if col not in cols:
@@ -356,7 +383,9 @@ class ThreadedConceptMemoryStore:
                 weight REAL NOT NULL DEFAULT 1.0,
                 seen_count INTEGER NOT NULL DEFAULT 1,
                 first_seen TEXT NOT NULL,
-                last_seen TEXT NOT NULL
+                last_seen TEXT NOT NULL,
+                first_seen_turn INTEGER,
+                last_seen_turn INTEGER
             )
             """
         )
@@ -372,9 +401,23 @@ class ThreadedConceptMemoryStore:
                 created_at TEXT,
                 last_seen TEXT,
                 seen_count INTEGER NOT NULL DEFAULT 1,
-                created_by TEXT NOT NULL DEFAULT 'user'
+                created_by TEXT NOT NULL DEFAULT 'user',
+                created_turn INTEGER,
+                last_seen_turn INTEGER
             )
             """
+        )
+
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS conversation_state (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                current_turn INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+        cur.execute(
+            "INSERT OR IGNORE INTO conversation_state(id, current_turn) VALUES (1, 0)"
         )
 
         cur.execute(
@@ -392,6 +435,7 @@ class ThreadedConceptMemoryStore:
         )
 
         self._ensure_thread_columns()
+        self._ensure_word_columns()
         self._ensure_exposure_columns()
 
         cur.execute(
@@ -416,9 +460,10 @@ class ThreadedConceptMemoryStore:
         cur.execute("CREATE INDEX IF NOT EXISTS idx_conversation_exposures_word ON conversation_exposures(word)")
         self.conn.commit()
 
-    def create_thread(self, words: list[ExtractedWord], source_text: str | None, thread_strength_mode: str = "count", created_by: str = "user") -> str:
+    def create_thread(self, words: list[ExtractedWord], source_text: str | None, thread_strength_mode: str = "count", created_by: str = "user", turn_no: int | None = None) -> str:
         now = now_iso()
         date = now[:10]
+        current_turn = turn_no if turn_no is not None else self.begin_turn()
         thread_strength_mode = normalize_thread_strength_mode(thread_strength_mode)
         created_by = normalize_created_by(created_by)
 
@@ -456,13 +501,13 @@ class ThreadedConceptMemoryStore:
                 cur.execute(
                     """
                     UPDATE threads
-                    SET strength = ?, seen_count = ?, last_seen = ?, created_by = ?
+                    SET strength = ?, seen_count = ?, last_seen = ?, created_by = ?, last_seen_turn = ?
                     WHERE thread_id = ?
                     """,
-                    (min(float(existing["strength"]) + 0.45, 4.0), int(existing["seen_count"]) + 1, now, created_by, thread_id),
+                    (min(float(existing["strength"]) + 0.45, 4.0), int(existing["seen_count"]) + 1, now, created_by, current_turn, thread_id),
                 )
                 for word, weight in normalized.items():
-                    self._upsert_word_node(cur, word, weight, now)
+                    self._upsert_word_node(cur, word, weight, now, current_turn)
                 self.conn.commit()
                 self.invalidate_trace_vocabulary_cache()
                 return thread_id
@@ -470,14 +515,14 @@ class ThreadedConceptMemoryStore:
         thread_id = "thread_" + uuid.uuid4().hex[:12]
         cur.execute(
             """
-            INSERT INTO threads(thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO threads(thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by, created_turn, last_seen_turn)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (thread_id, date, source_text, canonical_key, 1.0, now, now, 1, created_by),
+            (thread_id, date, source_text, canonical_key, 1.0, now, now, 1, created_by, current_turn, current_turn),
         )
 
         for word, weight in normalized.items():
-            word_id = self._upsert_word_node(cur, word, weight, now)
+            word_id = self._upsert_word_node(cur, word, weight, now, current_turn)
             cur.execute(
                 """
                 INSERT OR REPLACE INTO word_threads(word_id, thread_id, weight_in_thread, added_at)
@@ -489,33 +534,33 @@ class ThreadedConceptMemoryStore:
         self.invalidate_trace_vocabulary_cache()
         return thread_id
 
-    def _upsert_word_node(self, cur: sqlite3.Cursor, word: str, weight: float, now: str) -> str:
+    def _upsert_word_node(self, cur: sqlite3.Cursor, word: str, weight: float, now: str, current_turn: int | None = None) -> str:
         node = self.get_word_by_text(word)
         if node is None:
             word_id = "word_" + uuid.uuid4().hex[:12]
             cur.execute(
                 """
-                INSERT INTO words(word_id, word, strength, weight, seen_count, first_seen, last_seen)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO words(word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (word_id, word, 1.0, weight, 1, now, now),
+                (word_id, word, 1.0, weight, 1, now, now, current_turn, current_turn),
             )
             return word_id
         word_id = node.word_id
         cur.execute(
             """
             UPDATE words
-            SET strength = ?, weight = ?, seen_count = ?, last_seen = ?
+            SET strength = ?, weight = ?, seen_count = ?, last_seen = ?, last_seen_turn = COALESCE(?, last_seen_turn)
             WHERE word_id = ?
             """,
-            (min(node.strength + DEFAULT_REINFORCE_AMOUNT, DEFAULT_MAX_STRENGTH), max(node.weight, weight), node.seen_count + 1, now, word_id),
+            (min(node.strength + DEFAULT_REINFORCE_AMOUNT, DEFAULT_MAX_STRENGTH), max(node.weight, weight), node.seen_count + 1, now, current_turn, word_id),
         )
         return word_id
 
     def get_word_by_text(self, word: str) -> Optional[WordNode]:
         row = self.conn.execute(
             """
-            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen
+            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn
             FROM words
             WHERE word = ?
             """,
@@ -526,7 +571,7 @@ class ThreadedConceptMemoryStore:
     def get_word_by_id(self, word_id: str) -> Optional[WordNode]:
         row = self.conn.execute(
             """
-            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen
+            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn
             FROM words
             WHERE word_id = ?
             """,
@@ -602,7 +647,7 @@ class ThreadedConceptMemoryStore:
     def get_thread(self, thread_id: str) -> Optional[Thread]:
         row = self.conn.execute(
             """
-            SELECT thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by
+            SELECT thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by, created_turn, last_seen_turn
             FROM threads
             WHERE thread_id = ?
             """,
@@ -622,6 +667,8 @@ class ThreadedConceptMemoryStore:
             last_seen=row["last_seen"] or row["date"],
             seen_count=int(row["seen_count"]),
             created_by=normalize_created_by(row["created_by"]),
+            created_turn=int(row["created_turn"]) if row["created_turn"] is not None else None,
+            last_seen_turn=int(row["last_seen_turn"]) if row["last_seen_turn"] is not None else None,
         )
 
     def list_threads(self, limit: int = 20) -> list[Thread]:
@@ -644,7 +691,7 @@ class ThreadedConceptMemoryStore:
     def list_words(self, limit: int = 100) -> list[WordNode]:
         rows = self.conn.execute(
             """
-            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen
+            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn
             FROM words
             ORDER BY seen_count DESC, word ASC
             LIMIT ?
@@ -666,9 +713,20 @@ class ThreadedConceptMemoryStore:
         ).fetchone()
         return row is not None
 
+    def get_current_turn_no(self) -> int:
+        row = self.conn.execute("SELECT current_turn FROM conversation_state WHERE id = 1").fetchone()
+        return int(row["current_turn"]) if row else 0
+
     def get_next_turn_no(self) -> int:
-        row = self.conn.execute("SELECT COALESCE(MAX(turn_no), 0) + 1 AS next_turn FROM conversation_exposures").fetchone()
-        return int(row["next_turn"]) if row else 1
+        return self.get_current_turn_no() + 1
+
+    def begin_turn(self) -> int:
+        """Advance and persist the single authoritative conversation turn counter."""
+        cur = self.conn.cursor()
+        cur.execute("UPDATE conversation_state SET current_turn = current_turn + 1 WHERE id = 1")
+        row = cur.execute("SELECT current_turn FROM conversation_state WHERE id = 1").fetchone()
+        self.conn.commit()
+        return int(row["current_turn"]) if row else 1
 
     def get_fatigue(self, word: str, recent_turns: int = 10, exposure_type: str = "prompt") -> int:
         next_turn = self.get_next_turn_no()
@@ -687,7 +745,9 @@ class ThreadedConceptMemoryStore:
 
     def record_exposures(self, gated: GatedContext, turn_no: Optional[int] = None, exposure_type: str = "prompt", response_text: str = "") -> int:
         if turn_no is None:
-            turn_no = self.get_next_turn_no()
+            turn_no = self.get_current_turn_no()
+            if turn_no <= 0:
+                turn_no = self.begin_turn()
         now = now_iso()
         cur = self.conn.cursor()
         for gw in gated.words:
@@ -708,8 +768,9 @@ class ThreadedConceptMemoryStore:
         self.conn.commit()
         return turn_no
 
-    def reinforce_seen(self, activated_words: list[ActivatedWord]) -> None:
+    def reinforce_seen(self, activated_words: list[ActivatedWord], turn_no: int | None = None) -> None:
         now = now_iso()
+        current_turn = turn_no if turn_no is not None else self.get_current_turn_no()
         cur = self.conn.cursor()
         for aw in activated_words:
             node = self.get_word_by_text(aw.word)
@@ -720,13 +781,14 @@ class ThreadedConceptMemoryStore:
             cur.execute(
                 """
                 UPDATE words
-                SET strength = ?, seen_count = ?, last_seen = ?
+                SET strength = ?, seen_count = ?, last_seen = ?, last_seen_turn = ?
                 WHERE word_id = ?
                 """,
                 (
                     min(node.strength + gain, DEFAULT_MAX_STRENGTH),
                     node.seen_count + 1,
                     now,
+                    current_turn,
                     node.word_id,
                 ),
             )
@@ -1011,6 +1073,10 @@ class ActivationEngine:
                     effective_strength=self._thread_effective_strength(thread, now),
                     same_key_thread_count=self.store.count_threads_by_canonical_key(thread.canonical_key),
                     created_by=thread.created_by,
+                    created_turn=thread.created_turn,
+                    last_seen_turn=thread.last_seen_turn,
+                    age_since_created_turns=(max(self.store.get_current_turn_no() - thread.created_turn, 0) if thread.created_turn is not None else None),
+                    age_since_seen_turns=(max(self.store.get_current_turn_no() - thread.last_seen_turn, 0) if thread.last_seen_turn is not None else None),
                 )
             )
 
@@ -1182,6 +1248,10 @@ class ActivationGate:
                     effective_strength=th.effective_strength,
                     same_key_thread_count=th.same_key_thread_count,
                     created_by=th.created_by,
+                    created_turn=th.created_turn,
+                    last_seen_turn=th.last_seen_turn,
+                    age_since_created_turns=th.age_since_created_turns,
+                    age_since_seen_turns=th.age_since_seen_turns,
                 )
             )
 
@@ -1637,7 +1707,8 @@ def print_activation(result: ActivationResult, trace_limit: int = 80) -> None:
         matched = ", ".join(th.matched_words) if th.matched_words else "-"
         by = ", ".join(th.activated_by[:4]) if th.activated_by else "-"
         bonus = f" bonus={th.common_bonus:.4f}" if th.common_bonus > 0 else ""
-        print(f"  - {th.thread_id} score={th.score:.4f} base={th.base_score:.4f}{bonus} key={th.canonical_key} origin={th.created_by} same_key_thread_count={th.same_key_thread_count} effective_strength={th.effective_strength:.4f} matched={matched} activated_by={by} date={th.date}: {' / '.join(th.words)}")
+        turn_age = f" created_turn={th.created_turn} last_seen_turn={th.last_seen_turn} age_created_turns={th.age_since_created_turns} age_seen_turns={th.age_since_seen_turns}"
+        print(f"  - {th.thread_id} score={th.score:.4f} base={th.base_score:.4f}{bonus} key={th.canonical_key} origin={th.created_by} same_key_thread_count={th.same_key_thread_count} effective_strength={th.effective_strength:.4f}{turn_age} matched={matched} activated_by={by} date={th.date}: {' / '.join(th.words)}")
 
     print("\n[Activation Trace]")
     if not result.traces:
@@ -1973,6 +2044,8 @@ def row_to_word_node(row: sqlite3.Row) -> WordNode:
         seen_count=int(row["seen_count"]),
         first_seen=row["first_seen"],
         last_seen=row["last_seen"],
+        first_seen_turn=int(row["first_seen_turn"]) if row["first_seen_turn"] is not None else None,
+        last_seen_turn=int(row["last_seen_turn"]) if row["last_seen_turn"] is not None else None,
     )
 
 
@@ -2042,8 +2115,9 @@ def extract_normalized_words(
 def cmd_add(args: argparse.Namespace) -> int:
     store, extractor, _, _ = build_components(args)
     try:
+        turn_no = store.begin_turn()
         words = extract_normalized_words(args, extractor, args.text, args.role)
-        thread_id = store.create_thread(words, source_text=args.text, thread_strength_mode=args.thread_strength_mode, created_by=args.role)
+        thread_id = store.create_thread(words, source_text=args.text, thread_strength_mode=args.thread_strength_mode, created_by=args.role, turn_no=turn_no)
         print(f"saved: {thread_id}")
         print("words:", " / ".join(f"{w.word}({w.weight:.2f})" for w in words))
         return 0
@@ -2054,6 +2128,7 @@ def cmd_add(args: argparse.Namespace) -> int:
 def cmd_ask(args: argparse.Namespace) -> int:
     store, extractor, engine, generator = build_components(args)
     try:
+        turn_no = store.begin_turn()
         words = extract_normalized_words(args, extractor, args.text, args.role)
         result = engine.activate(words, args.top_words, args.top_threads)
         print(f"\n[Storage Mode]\n{args.thread_strength_mode}")
@@ -2063,7 +2138,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
         if gate is not None:
             print_gated_context(gated)
         if not args.no_reinforce:
-            store.reinforce_seen(result.activated_words)
+            store.reinforce_seen(result.activated_words, turn_no=turn_no,)
         response_text = ""
         if not args.no_response:
             print("\n[Response]")
@@ -2074,7 +2149,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
             print("(skipped)")
             print("reason=no_response_mode")
         if gated is not None:
-            turn_no = store.record_exposures(gated, exposure_type="prompt")
+            turn_no = store.record_exposures(gated, turn_no=turn_no, exposure_type="prompt")
             if response_text:
                 store.record_exposures(gated, turn_no=turn_no, exposure_type="response", response_text=response_text)
         return 0
@@ -2206,6 +2281,7 @@ def cmd_chat(args: argparse.Namespace) -> int:
                 mode = "ask"
                 text = text[5:].strip()
 
+            turn_no = store.begin_turn()
             words = extract_normalized_words(args, extractor, text, "user")
 
             if mode in {"ask", "ask_then_add"}:
@@ -2216,16 +2292,16 @@ def cmd_chat(args: argparse.Namespace) -> int:
                 gated = gate.gate(result) if gate is not None else None
                 if gate is not None:
                     print_gated_context(gated)
-                store.reinforce_seen(result.activated_words)
+                store.reinforce_seen(result.activated_words, turn_no=turn_no)
                 print("\n[Response]")
                 response_text = generator.generate(text, result, args.response_include_trace, args.response_trace_limit, gated=gated, prompt_view=args.prompt_view, origin_order=args.origin_order)
                 print(response_text)
                 if gated is not None:
-                    turn_no = store.record_exposures(gated, exposure_type="prompt")
+                    store.record_exposures(gated, turn_no=turn_no, exposure_type="prompt")
                     store.record_exposures(gated, turn_no=turn_no, exposure_type="response", response_text=response_text)
 
             if mode in {"add", "ask_then_add"}:
-                thread_id = store.create_thread(words, source_text=text, thread_strength_mode=args.thread_strength_mode, created_by="user")
+                thread_id = store.create_thread(words, source_text=text, thread_strength_mode=args.thread_strength_mode, created_by="user", turn_no=turn_no)
                 print(f"\n[saved] {thread_id}: " + " / ".join(w.word for w in words))
 
         return 0
@@ -3398,6 +3474,9 @@ def build_activation_analysis(activation: ActivationResult, store: ThreadedConce
                 "source_text": thread.source_text, "words": thread.words,
                 "created_by": thread.created_by, "canonical_key": thread.canonical_key,
                 "strength": thread.strength, "seen_count": thread.seen_count,
+                "created_turn": thread.created_turn, "last_seen_turn": thread.last_seen_turn,
+                "age_since_created_turns": (max(store.get_current_turn_no() - thread.created_turn, 0) if thread.created_turn is not None else None),
+                "age_since_seen_turns": (max(store.get_current_turn_no() - thread.last_seen_turn, 0) if thread.last_seen_turn is not None else None),
             }
     targets = {}
     for target in expected_words:
@@ -3425,7 +3504,7 @@ def build_activation_analysis(activation: ActivationResult, store: ThreadedConce
 def _thread_audit_dict(thread: Thread | None) -> dict[str, Any] | None:
     if thread is None:
         return None
-    return {"source_text": thread.source_text, "words": thread.words, "created_by": thread.created_by, "canonical_key": thread.canonical_key, "strength": thread.strength, "seen_count": thread.seen_count}
+    return {"source_text": thread.source_text, "words": thread.words, "created_by": thread.created_by, "canonical_key": thread.canonical_key, "strength": thread.strength, "seen_count": thread.seen_count, "created_turn": thread.created_turn, "last_seen_turn": thread.last_seen_turn}
 
 
 def build_research_log_record(event: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
