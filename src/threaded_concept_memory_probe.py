@@ -860,9 +860,25 @@ class ActivationEngine:
         common_bonus_multiplier: float = 0.45,
         mutual_amplification: float = 0.12,
         thread_strength_mode: str = "count",
+        half_life_turns: float = 0.0,
+        turn_decay_target: str = "none",
     ) -> None:
         self.store = store
         self.half_life_days = half_life_days
+        self.half_life_turns = half_life_turns
+
+        if turn_decay_target not in {
+            "none",
+            "thread",
+            "word",
+            "both",
+        }:
+            raise ValueError(
+                "turn_decay_target must be one of: "
+                "none, thread, word, both"
+            )
+
+        self.turn_decay_target = turn_decay_target
         self.max_depth = max_depth
         self.common_bonus_multiplier = common_bonus_multiplier
         self.mutual_amplification = mutual_amplification
@@ -1082,17 +1098,118 @@ class ActivationEngine:
 
         return ActivationResult(input_words, activated_words, activated_threads, traces)
 
-    def _thread_effective_strength(self, thread: Thread, now: str) -> float:
-        days = max(days_between_iso(thread.last_seen, now), 0.0)
-        time_decay = current_time_decay(days, self.half_life_days)
-        if self.thread_strength_mode == "weighted":
-            return thread.strength * time_decay
-        return 1.0 * time_decay
+    def _turn_decay(
+        self,
+        last_seen_turn: int | None,
+        target: str,
+    ) -> float:
+        """Return optional target-specific conversation-Turn decay."""
 
-    def _word_score(self, node: WordNode, activation: float, depth: int, now: str) -> float:
-        days = max(days_between_iso(node.last_seen, now), 0.0)
-        time_decay = current_time_decay(days, self.half_life_days)
-        return activation * node.weight * node.strength * DEPTH_DECAY.get(depth, 0.03) * time_decay
+        if self.half_life_turns <= 0:
+            return 1.0
+
+        enabled = (
+            self.turn_decay_target == "both"
+            or self.turn_decay_target == target
+        )
+
+        if not enabled:
+            return 1.0
+
+        if last_seen_turn is None:
+            return 1.0
+
+        current_turn = self.store.get_current_turn_no()
+
+        age_turns = max(
+            current_turn - int(last_seen_turn),
+            0,
+        )
+
+        return turn_decay_reference(
+            age_turns,
+            self.half_life_turns,
+        )
+
+    def _combined_decay(
+        self,
+        time_decay: float,
+        last_seen_turn: int | None,
+        target: str,
+    ) -> float:
+        """Combine time and target-specific Turn decay."""
+
+        turn_decay = self._turn_decay(
+            last_seen_turn,
+            target,
+        )
+
+        return min(
+            time_decay,
+            turn_decay,
+        )
+
+    def _thread_effective_strength(self, thread: Thread, now: str) -> float:
+        days = max(
+            days_between_iso(
+                thread.last_seen,
+                now,
+            ),
+            0.0,
+        )
+
+        time_decay = current_time_decay(
+            days,
+            self.half_life_days,
+        )
+
+        effective_decay = self._combined_decay(
+            time_decay,
+            thread.last_seen_turn,
+            "thread",
+        )
+
+        if self.thread_strength_mode == "weighted":
+            return (
+                thread.strength
+                * effective_decay
+            )
+
+        return effective_decay
+
+    def _word_score(
+        self,
+        node: WordNode,
+        activation: float,
+        depth: int,
+        now: str,
+    ) -> float:
+        days = max(
+            days_between_iso(
+                node.last_seen,
+                now,
+            ),
+            0.0,
+        )
+
+        time_decay = current_time_decay(
+            days,
+            self.half_life_days,
+        )
+
+        effective_decay = self._combined_decay(
+            time_decay,
+            node.last_seen_turn,
+            "word",
+        )
+
+        return (
+            activation
+            * node.weight
+            * node.strength
+            * DEPTH_DECAY.get(depth, 0.03)
+            * effective_decay
+        )
 
 
 
@@ -2102,7 +2219,24 @@ def build_components(args: argparse.Namespace) -> tuple[ThreadedConceptMemorySto
     extractor = create_extractor(args, chat_client=call_openai_compatible_chat, normalize_base_url=normalize_llm_base_url)
     if hasattr(extractor, "set_trace_vocabulary_provider"):
         extractor.set_trace_vocabulary_provider(store)
-    engine = ActivationEngine(store, args.half_life_days, args.max_depth, args.common_bonus, args.mutual_amplification, args.thread_strength_mode)
+    engine = ActivationEngine(
+        store,
+        args.half_life_days,
+        args.max_depth,
+        args.common_bonus,
+        args.mutual_amplification,
+        args.thread_strength_mode,
+        getattr(
+            args,
+            "half_life_turns",
+            0.0,
+        ),
+        getattr(
+            args,
+            "turn_decay_target",
+            "none",
+        ),
+    )
     response_timeout = getattr(args, "response_timeout", None) or args.timeout
     response_base_url = getattr(args, "chat_base_url", "") or args.base_url
     generator = ResponseGenerator(response_base_url, args.api_key, response_model, response_timeout)
@@ -4851,6 +4985,30 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--extractor-timeout", type=float, default=None)
     parser.add_argument("--response-timeout", type=float, default=None)
     parser.add_argument("--half-life-days", type=float, default=DEFAULT_HALF_LIFE_DAYS)
+    parser.add_argument(
+        "--half-life-turns",
+        type=float,
+        default=0.0,
+        help=(
+            "Optional conversational Turn half-life. "
+            "0 disables Turn decay and preserves "
+            "time-only Recall behavior."
+        ),
+    )
+    parser.add_argument(
+        "--turn-decay-target",
+        choices=[
+            "none",
+            "thread",
+            "word",
+            "both",
+        ],
+        default="none",
+        help=(
+            "Where optional Turn decay is applied. "
+            "Default none preserves time-only behavior."
+        ),
+    )
     parser.add_argument("--max-depth", type=int, default=DEFAULT_MAX_DEPTH)
     parser.add_argument("--top-words", type=int, default=20)
     parser.add_argument("--top-threads", type=int, default=8)
@@ -5010,6 +5168,21 @@ def make_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--extractor-timeout", type=float, default=argparse.SUPPRESS)
     p_eval.add_argument("--response-timeout", type=float, default=argparse.SUPPRESS)
     p_eval.add_argument("--half-life-days", type=float, default=argparse.SUPPRESS)
+    p_eval.add_argument(
+        "--half-life-turns",
+        type=float,
+        default=argparse.SUPPRESS,
+    )
+    p_eval.add_argument(
+        "--turn-decay-target",
+        choices=[
+            "none",
+            "thread",
+            "word",
+            "both",
+        ],
+        default=argparse.SUPPRESS,
+    )
     p_eval.add_argument("--max-depth", type=int, default=argparse.SUPPRESS)
     p_eval.add_argument("--top-words", type=int, default=argparse.SUPPRESS)
     p_eval.add_argument("--top-threads", type=int, default=argparse.SUPPRESS)
