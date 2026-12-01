@@ -1018,14 +1018,14 @@ class ActivationEngine:
 
     def _thread_effective_strength(self, thread: Thread, now: str) -> float:
         days = max(days_between_iso(thread.last_seen, now), 0.0)
-        time_decay = math.exp(-days / self.half_life_days)
+        time_decay = current_time_decay(days, self.half_life_days)
         if self.thread_strength_mode == "weighted":
             return thread.strength * time_decay
         return 1.0 * time_decay
 
     def _word_score(self, node: WordNode, activation: float, depth: int, now: str) -> float:
         days = max(days_between_iso(node.last_seen, now), 0.0)
-        time_decay = math.exp(-days / self.half_life_days)
+        time_decay = current_time_decay(days, self.half_life_days)
         return activation * node.weight * node.strength * DEPTH_DECAY.get(depth, 0.03) * time_decay
 
 
@@ -1908,8 +1908,37 @@ def clamp(v: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, v))
 
 
-def now_iso() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+class Clock:
+    """Injectable UTC time source. Production uses SystemClock; tests may use FakeClock."""
+    def now(self) -> dt.datetime:
+        raise NotImplementedError
+
+
+class SystemClock(Clock):
+    def now(self) -> dt.datetime:
+        return dt.datetime.now(dt.timezone.utc)
+
+
+class FakeClock(Clock):
+    def __init__(self, current: dt.datetime | str) -> None:
+        if isinstance(current, str):
+            current = dt.datetime.fromisoformat(current)
+        if current.tzinfo is None:
+            current = current.replace(tzinfo=dt.timezone.utc)
+        self.current = current.astimezone(dt.timezone.utc)
+
+    def advance_days(self, days: float) -> None:
+        self.current += dt.timedelta(days=float(days))
+
+    def now(self) -> dt.datetime:
+        return self.current
+
+
+_SYSTEM_CLOCK = SystemClock()
+
+
+def now_iso(clock: Clock | None = None) -> str:
+    return (clock or _SYSTEM_CLOCK).now().isoformat(timespec="seconds")
 
 
 def days_between_iso(start: str, end: str) -> float:
@@ -1919,6 +1948,20 @@ def days_between_iso(start: str, end: str) -> float:
         return max((e - s).total_seconds() / 86400.0, 0.0)
     except Exception:
         return 0.0
+
+
+def current_time_decay(age_days: float, half_life_days: float) -> float:
+    """Return true half-life decay: at age == half_life_days strength is 0.5."""
+    if half_life_days <= 0:
+        raise ValueError("half_life_days must be greater than zero")
+    return 0.5 ** (max(float(age_days), 0.0) / float(half_life_days))
+
+
+def true_half_life_decay(age_days: float, half_life_days: float) -> float:
+    """Reference half-life curve used to verify production decay."""
+    if half_life_days <= 0:
+        raise ValueError("half_life_days must be greater than zero")
+    return 0.5 ** (max(float(age_days), 0.0) / float(half_life_days))
 
 
 def row_to_word_node(row: sqlite3.Row) -> WordNode:
@@ -2188,6 +2231,44 @@ def cmd_chat(args: argparse.Namespace) -> int:
         return 0
     finally:
         store.close()
+
+
+def cmd_decay_check(args: argparse.Namespace) -> int:
+    """Verify true half-life decay and the virtual clock."""
+    period = float(args.half_life_days)
+    ages = [0.0, period / 2.0, period, period * 2.0]
+    print("[Decay Check]")
+    print(f"configured_half_life_days={period:g}")
+    print("production_formula=0.5 ** (age_days / half_life_days)")
+    print("age_days production_decay expected_half_life_decay")
+    for age in ages:
+        actual = current_time_decay(age, period)
+        expected = 0.5 ** (age / period)
+        if not math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-12):
+            raise AssertionError(f"half-life decay mismatch at age={age}: actual={actual} expected={expected}")
+        print(f"{age:8.3f} {actual:16.6f} {expected:24.6f}")
+
+    fake_clock = FakeClock("2026-01-01T00:00:00+00:00")
+    start = now_iso(fake_clock)
+    fake_clock.advance_days(period / 2.0)
+    mid = now_iso(fake_clock)
+    fake_clock.advance_days(period / 2.0)
+    end = now_iso(fake_clock)
+    mid_age = days_between_iso(start, mid)
+    end_age = days_between_iso(start, end)
+    if not math.isclose(mid_age, period / 2.0, abs_tol=1e-12):
+        raise AssertionError(f"fake clock midpoint failed: {mid_age}")
+    if not math.isclose(end_age, period, abs_tol=1e-12):
+        raise AssertionError(f"fake clock endpoint failed: {end_age}")
+    virtual_decay = current_time_decay(end_age, period)
+    if not math.isclose(virtual_decay, 0.5, rel_tol=1e-12, abs_tol=1e-12):
+        raise AssertionError(f"fake clock decay failed: {virtual_decay}")
+    print(f"virtual_clock_start={start}")
+    print(f"virtual_clock_mid={mid} age_days={mid_age:g}")
+    print(f"virtual_clock_end={end} age_days={end_age:g} decay={virtual_decay:.6f}")
+    print("virtual_clock_check=PASS")
+    print("status=PASS (true half-life production behavior verified)")
+    return 0
 
 
 def cmd_config(args: argparse.Namespace) -> int:
@@ -4592,6 +4673,10 @@ def make_parser() -> argparse.ArgumentParser:
 
     p_chat = sub.add_parser("chat")
     p_chat.set_defaults(func=cmd_chat)
+
+    p_decay = sub.add_parser("decay-check", help="Verify true half-life decay and virtual-clock behavior.")
+    p_decay.add_argument("--half-life-days", type=float, default=DEFAULT_HALF_LIFE_DAYS)
+    p_decay.set_defaults(func=cmd_decay_check)
 
     p_config = sub.add_parser("config")
     p_config.add_argument("--generate-test", action="store_true")
