@@ -1165,7 +1165,7 @@ class ActivationEngine:
 
         effective_decay = self._combined_decay(
             time_decay,
-            thread.last_seen_turn,
+            thread.created_turn,
             "thread",
         )
 
