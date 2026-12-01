@@ -2035,6 +2035,24 @@ def true_half_life_decay(age_days: float, half_life_days: float) -> float:
     return 0.5 ** (max(float(age_days), 0.0) / float(half_life_days))
 
 
+def turn_decay_reference(
+    age_turns: int | float,
+    half_life_turns: int | float,
+) -> float:
+    """Offline Turn decay reference.
+
+    This function is diagnostic only. Production Recall does not use this
+    value and no Activation or Gate score is changed by Phase 5.
+    """
+    if float(half_life_turns) <= 0:
+        raise ValueError("half_life_turns must be greater than zero")
+
+    normalized_age = max(float(age_turns), 0.0)
+    return 0.5 ** (
+        normalized_age / float(half_life_turns)
+    )
+
+
 def row_to_word_node(row: sqlite3.Row) -> WordNode:
     return WordNode(
         word_id=row["word_id"],
@@ -2345,6 +2363,148 @@ def cmd_decay_check(args: argparse.Namespace) -> int:
     print("virtual_clock_check=PASS")
     print("status=PASS (true half-life production behavior verified)")
     return 0
+
+
+def cmd_turn_decay_check(args: argparse.Namespace) -> int:
+    """Compare candidate Turn half-lives without changing Recall scoring."""
+
+    ages = [int(value) for value in args.age_turns]
+    half_lives = [int(value) for value in args.half_life_turns]
+
+    if any(value < 0 for value in ages):
+        raise ValueError("age_turns must be zero or greater")
+
+    if any(value <= 0 for value in half_lives):
+        raise ValueError("half_life_turns must be greater than zero")
+
+    print("[Turn Decay Check - offline only]")
+    print("production_recall_changed=false")
+    print(
+        "formula=0.5 ** "
+        "(age_turns / half_life_turns)"
+    )
+
+    header = (
+        "age_turns"
+        + "".join(
+            f" HL{half_life:>8}"
+            for half_life in half_lives
+        )
+    )
+    print(header)
+
+    for age in ages:
+        values = [
+            turn_decay_reference(age, half_life)
+            for half_life in half_lives
+        ]
+        print(
+            f"{age:9d}"
+            + "".join(
+                f" {value:10.6f}"
+                for value in values
+            )
+        )
+
+    if not args.analysis_db:
+        return 0
+
+    store = ThreadedConceptMemoryStore(args.analysis_db)
+
+    try:
+        current_turn = store.get_current_turn_no()
+        now = now_iso()
+
+        print()
+        print(
+            f"[DB Turn Age] "
+            f"db={args.analysis_db} "
+            f"current_turn={current_turn}"
+        )
+
+        rows = store.conn.execute(
+            """
+            SELECT
+                thread_id,
+                source_text,
+                created_at,
+                last_seen,
+                created_turn,
+                last_seen_turn
+            FROM threads
+            WHERE created_turn IS NOT NULL
+            ORDER BY created_turn ASC, rowid ASC
+            """
+        ).fetchall()
+
+        if args.limit > 0:
+            rows = rows[-args.limit:]
+
+        if not rows:
+            print("(no turn-aware threads)")
+            return 0
+
+        for row in rows:
+            created_turn = int(row["created_turn"])
+
+            if row["last_seen_turn"] is None:
+                last_seen_turn = created_turn
+            else:
+                last_seen_turn = int(row["last_seen_turn"])
+
+            age_created_turns = max(
+                current_turn - created_turn,
+                0,
+            )
+            age_seen_turns = max(
+                current_turn - last_seen_turn,
+                0,
+            )
+
+            timestamp = str(
+                row["last_seen"]
+                or row["created_at"]
+                or now
+            )
+
+            age_days = max(
+                days_between_iso(timestamp, now),
+                0.0,
+            )
+
+            time_decay = current_time_decay(
+                age_days,
+                args.half_life_days,
+            )
+
+            turn_candidates = " ".join(
+                (
+                    f"HL{half_life}="
+                    f"{turn_decay_reference(age_seen_turns, half_life):.6f}"
+                )
+                for half_life in half_lives
+            )
+
+            source = (
+                row["source_text"] or ""
+            ).replace("\n", " ")[:80]
+
+            print(
+                f"thread={row['thread_id']} "
+                f"created_turn={created_turn} "
+                f"last_seen_turn={last_seen_turn} "
+                f"age_created_turns={age_created_turns} "
+                f"age_seen_turns={age_seen_turns} "
+                f"age_days={age_days:.4f} "
+                f"time_decay={time_decay:.6f} "
+                f"{turn_candidates} "
+                f"source={source!r}"
+            )
+
+        return 0
+
+    finally:
+        store.close()
 
 
 def cmd_config(args: argparse.Namespace) -> int:
@@ -4756,6 +4916,47 @@ def make_parser() -> argparse.ArgumentParser:
     p_decay = sub.add_parser("decay-check", help="Verify true half-life decay and virtual-clock behavior.")
     p_decay.add_argument("--half-life-days", type=float, default=DEFAULT_HALF_LIFE_DAYS)
     p_decay.set_defaults(func=cmd_decay_check)
+
+    p_turn_decay = sub.add_parser(
+        "turn-decay-check",
+        help=(
+            "Compare candidate Turn half-lives offline; "
+            "Production Recall is unchanged."
+        ),
+    )
+    p_turn_decay.add_argument(
+        "--age-turns",
+        type=int,
+        nargs="+",
+        default=[10, 50, 100, 200, 300],
+    )
+    p_turn_decay.add_argument(
+        "--half-life-turns",
+        type=int,
+        nargs="+",
+        default=[50, 100, 200],
+    )
+    p_turn_decay.add_argument(
+        "--half-life-days",
+        type=float,
+        default=DEFAULT_HALF_LIFE_DAYS,
+    )
+    p_turn_decay.add_argument(
+        "--analysis-db",
+        default="",
+        help=(
+            "Optional existing DB whose stored Turn ages "
+            "are compared offline."
+        ),
+    )
+    p_turn_decay.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+    )
+    p_turn_decay.set_defaults(
+        func=cmd_turn_decay_check
+    )
 
     p_config = sub.add_parser("config")
     p_config.add_argument("--generate-test", action="store_true")
