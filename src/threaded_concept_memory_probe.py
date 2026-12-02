@@ -79,6 +79,7 @@ from trace_recall.path_growth import analyze_path_origin, compare_path_origin, p
 from trace_recall.repeated_experience import analyze_repeated_experience, compare_repeated_experience, repeated_experience_markdown, select_repetition_review_queue
 from trace_recall.storage_identity import analyze_storage_identity, compare_storage_identity, select_storage_identity_review_queue, storage_identity_markdown
 from trace_recall.identity_metadata import analyze_identity_metadata, identity_metadata_markdown, select_identity_metadata_review_queue
+from trace_recall.experience_metadata import StoredSubjectBinding, get_thread_subject_bindings
 from trace_recall.governance import AdmissionAction, AdmissionHook, classify_outcome
 from trace_recall.governance_capture import (
     activation_path_markdown, build_activation_path_analyses, build_failure_audits,
@@ -190,6 +191,8 @@ class Thread:
     created_by: str = "user"
     created_turn: int | None = None
     last_seen_turn: int | None = None
+    source_event_id: str | None = None
+    subject_bindings: list[StoredSubjectBinding] = field(default_factory=list)
 
 
 @dataclass
@@ -241,6 +244,8 @@ class ActivatedThread:
     last_seen_turn: int | None = None
     age_since_created_turns: int | None = None
     age_since_seen_turns: int | None = None
+    source_event_id: str | None = None
+    subject_bindings: list[StoredSubjectBinding] = field(default_factory=list)
 
 
 @dataclass
@@ -281,6 +286,8 @@ class GatedThread:
     last_seen_turn: int | None = None
     age_since_created_turns: int | None = None
     age_since_seen_turns: int | None = None
+    source_event_id: str | None = None
+    subject_bindings: list[StoredSubjectBinding] = field(default_factory=list)
 
 
 @dataclass
@@ -304,6 +311,8 @@ class GatedThreadGroup:
     # Verbatim provenance for the already-selected member threads. This is
     # display evidence only; it never participates in activation or gating.
     source_texts: list[str] = field(default_factory=list)
+    source_event_ids: list[str] = field(default_factory=list)
+    subject_bindings_by_thread: dict[str, list[StoredSubjectBinding]] = field(default_factory=dict)
 
 
 @dataclass
@@ -647,7 +656,7 @@ class ThreadedConceptMemoryStore:
     def get_thread(self, thread_id: str) -> Optional[Thread]:
         row = self.conn.execute(
             """
-            SELECT thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by, created_turn, last_seen_turn
+            SELECT *
             FROM threads
             WHERE thread_id = ?
             """,
@@ -669,6 +678,8 @@ class ThreadedConceptMemoryStore:
             created_by=normalize_created_by(row["created_by"]),
             created_turn=int(row["created_turn"]) if row["created_turn"] is not None else None,
             last_seen_turn=int(row["last_seen_turn"]) if row["last_seen_turn"] is not None else None,
+            source_event_id=row["source_event_id"] if "source_event_id" in row.keys() else None,
+            subject_bindings=(get_thread_subject_bindings(self, thread_id) if "thread_subject_bindings" in {r["name"] for r in self.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")} else []),
         )
 
     def list_threads(self, limit: int = 20) -> list[Thread]:
@@ -1093,6 +1104,8 @@ class ActivationEngine:
                     last_seen_turn=thread.last_seen_turn,
                     age_since_created_turns=(max(self.store.get_current_turn_no() - thread.created_turn, 0) if thread.created_turn is not None else None),
                     age_since_seen_turns=(max(self.store.get_current_turn_no() - thread.last_seen_turn, 0) if thread.last_seen_turn is not None else None),
+                    source_event_id=thread.source_event_id,
+                    subject_bindings=list(thread.subject_bindings),
                 )
             )
 
@@ -1369,6 +1382,8 @@ class ActivationGate:
                     last_seen_turn=th.last_seen_turn,
                     age_since_created_turns=th.age_since_created_turns,
                     age_since_seen_turns=th.age_since_seen_turns,
+                    source_event_id=th.source_event_id,
+                    subject_bindings=list(th.subject_bindings),
                 )
             )
 
@@ -1551,6 +1566,13 @@ class ActivationGate:
                 created_by_counts[origin] = created_by_counts.get(origin, 0) + 1
             dominant_created_by = max(created_by_counts.items(), key=lambda kv: (kv[1], kv[0]))[0] if created_by_counts else None
             source_texts: list[str] = []
+            source_event_ids: list[str] = []
+            subject_bindings_by_thread: dict[str, list[StoredSubjectBinding]] = {
+                member.thread_id: list(member.subject_bindings) for member in members
+            }
+            for member in members:
+                if member.source_event_id and member.source_event_id not in source_event_ids:
+                    source_event_ids.append(member.source_event_id)
             if self.store is not None and hasattr(self.store, "get_thread"):
                 for thread_id in member_thread_ids:
                     stored_thread = self.store.get_thread(thread_id)
@@ -1578,6 +1600,8 @@ class ActivationGate:
                     created_by_counts=created_by_counts,
                     dominant_created_by=dominant_created_by,
                     source_texts=source_texts,
+                    source_event_ids=source_event_ids,
+                    subject_bindings_by_thread=subject_bindings_by_thread,
                 )
             )
         result.sort(key=lambda th: (th.group_score, th.score), reverse=True)

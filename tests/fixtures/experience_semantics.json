@@ -1,0 +1,252 @@
+[
+  {
+    "id": "split_user_self",
+    "speaker": "user",
+    "text": "私はコーヒーが好きだが、のりこは紅茶が好き",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 2,
+    "expected_subjects": [
+      [
+        "USER"
+      ],
+      [
+        "SELF"
+      ]
+    ]
+  },
+  {
+    "id": "multisentence_one_experience",
+    "speaker": "user",
+    "text": "来週奥多摩へキャンプに行く予定。久しぶりだから楽しみ。",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "USER"
+      ]
+    ]
+  },
+  {
+    "id": "third_party_quote",
+    "speaker": "user",
+    "text": "田中さんが「私はコーヒーが好き」と言っていた",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "THIRD_PARTY"
+      ]
+    ]
+  },
+  {
+    "id": "assistant_first_person",
+    "speaker": "assistant",
+    "text": "私は月なら地球を眺めたいな",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "SELF"
+      ]
+    ]
+  },
+  {
+    "id": "shared_imagined_world",
+    "speaker": "user",
+    "text": "青雷ツバメで二人で月へ行ったら地球を眺めよう",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "SHARED"
+      ]
+    ]
+  },
+  {
+    "id": "ambiguous_previous_preference",
+    "speaker": "user",
+    "text": "前に好きって言ってたよね",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "UNKNOWN"
+      ]
+    ]
+  },
+  {
+    "id": "two_independent_events",
+    "speaker": "user",
+    "text": "今日は会社で会議が長引いた。その帰りに駅前でチーズケーキを買った。",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 2,
+    "expected_subjects": [
+      [
+        "USER"
+      ],
+      [
+        "USER"
+      ]
+    ]
+  },
+  {
+    "id": "multisentence_same_preference",
+    "speaker": "user",
+    "text": "私は映画が好き。特にSFが好きで、インターステラーは何度でも観たい。",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "USER"
+      ]
+    ]
+  },
+  {
+    "id": "user_display_name_from_assistant",
+    "speaker": "assistant",
+    "text": "雅行はチーズケーキ好きだよね",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "USER"
+      ]
+    ]
+  },
+  {
+    "id": "self_display_name_from_user",
+    "speaker": "user",
+    "text": "のりこは紅茶好きだよね",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "SELF"
+      ]
+    ]
+  },
+  {
+    "id": "second_person_from_user",
+    "speaker": "user",
+    "text": "あなたは紅茶好き？",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "SELF"
+      ]
+    ]
+  },
+  {
+    "id": "second_person_from_assistant",
+    "speaker": "assistant",
+    "text": "あなたはチーズケーキ好きだよね",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "USER"
+      ]
+    ]
+  },
+  {
+    "id": "omitted_user_subject",
+    "speaker": "user",
+    "text": "明日はキャンプ行くよ",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "USER"
+      ]
+    ]
+  },
+  {
+    "id": "third_party_anaphora",
+    "speaker": "user",
+    "text": "田中さんと話した。あの人コーヒー好きらしいよ。",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 2,
+    "expected_subjects": [
+      [
+        "USER"
+      ],
+      [
+        "THIRD_PARTY"
+      ]
+    ]
+  },
+  {
+    "id": "multiple_subjects_one_unit",
+    "speaker": "user",
+    "text": "私とのりこは違う映画が好き",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "USER",
+        "SELF"
+      ]
+    ]
+  },
+  {
+    "id": "unresolved_third_person",
+    "speaker": "user",
+    "text": "あの人、好きらしいよ",
+    "participants": {
+      "self": "のりこ",
+      "user": "雅行"
+    },
+    "expected_units": 1,
+    "expected_subjects": [
+      [
+        "THIRD_PARTY"
+      ]
+    ]
+  }
+]
