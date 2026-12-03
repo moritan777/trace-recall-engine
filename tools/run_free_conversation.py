@@ -128,6 +128,8 @@ def run_trace_turn(args, user_text: str) -> tuple[str, str]:
         "--chat-base-url", args.trace_base_url,
         "--extractor-model", args.trace_model,
         "--response-model", args.trace_model,
+        "--half-life-turns", str(args.trace_half_life_turns),
+        "--turn-decay-target", args.trace_turn_decay_target,
         "--extractor-timeout", str(args.timeout),
         "--response-timeout", str(args.timeout),
         "--prompt-view", "threadgroup-source",
@@ -158,6 +160,18 @@ def main() -> int:
     ap.add_argument("--trace-script", type=Path, default=Path("src/threaded_concept_memory_probe.py"))
     ap.add_argument("--trace-base-url", default="http://127.0.0.1:8080/v1")
     ap.add_argument("--trace-model", default="local-model")
+    ap.add_argument(
+        "--trace-half-life-turns",
+        type=float,
+        default=0.0,
+        help="Trace Recall conversational Turn half-life. 0 disables Turn decay.",
+    )
+    ap.add_argument(
+        "--trace-turn-decay-target",
+        choices=["none", "thread", "word", "both"],
+        default="none",
+        help="Where Trace Recall applies optional Turn decay.",
+    )
     ap.add_argument("--user-base-url", default="http://127.0.0.1:8080/v1")
     ap.add_argument("--user-model", default="local-model")
     ap.add_argument("--timeout", type=float, default=120)
