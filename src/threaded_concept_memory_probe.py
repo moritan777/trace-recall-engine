@@ -79,6 +79,7 @@ from trace_recall.path_growth import analyze_path_origin, compare_path_origin, p
 from trace_recall.repeated_experience import analyze_repeated_experience, compare_repeated_experience, repeated_experience_markdown, select_repetition_review_queue
 from trace_recall.storage_identity import analyze_storage_identity, compare_storage_identity, select_storage_identity_review_queue, storage_identity_markdown
 from trace_recall.identity_metadata import analyze_identity_metadata, identity_metadata_markdown, select_identity_metadata_review_queue
+from trace_recall.experience_metadata import StoredSubjectBinding, get_thread_subject_bindings
 from trace_recall.governance import AdmissionAction, AdmissionHook, classify_outcome
 from trace_recall.governance_capture import (
     activation_path_markdown, build_activation_path_analyses, build_failure_audits,
@@ -172,6 +173,8 @@ class WordNode:
     seen_count: int
     first_seen: str
     last_seen: str
+    first_seen_turn: int | None = None
+    last_seen_turn: int | None = None
 
 
 @dataclass
@@ -186,6 +189,10 @@ class Thread:
     last_seen: str = ""
     seen_count: int = 1
     created_by: str = "user"
+    created_turn: int | None = None
+    last_seen_turn: int | None = None
+    source_event_id: str | None = None
+    subject_bindings: list[StoredSubjectBinding] = field(default_factory=list)
 
 
 @dataclass
@@ -233,6 +240,12 @@ class ActivatedThread:
     effective_strength: float = 1.0
     same_key_thread_count: int = 1
     created_by: str = "user"
+    created_turn: int | None = None
+    last_seen_turn: int | None = None
+    age_since_created_turns: int | None = None
+    age_since_seen_turns: int | None = None
+    source_event_id: str | None = None
+    subject_bindings: list[StoredSubjectBinding] = field(default_factory=list)
 
 
 @dataclass
@@ -269,6 +282,12 @@ class GatedThread:
     effective_strength: float = 1.0
     same_key_thread_count: int = 1
     created_by: str = "user"
+    created_turn: int | None = None
+    last_seen_turn: int | None = None
+    age_since_created_turns: int | None = None
+    age_since_seen_turns: int | None = None
+    source_event_id: str | None = None
+    subject_bindings: list[StoredSubjectBinding] = field(default_factory=list)
 
 
 @dataclass
@@ -292,6 +311,8 @@ class GatedThreadGroup:
     # Verbatim provenance for the already-selected member threads. This is
     # display evidence only; it never participates in activation or gating.
     source_texts: list[str] = field(default_factory=list)
+    source_event_ids: list[str] = field(default_factory=list)
+    subject_bindings_by_thread: dict[str, list[StoredSubjectBinding]] = field(default_factory=dict)
 
 
 @dataclass
@@ -322,6 +343,21 @@ class ThreadedConceptMemoryStore:
             "last_seen": "ALTER TABLE threads ADD COLUMN last_seen TEXT",
             "seen_count": "ALTER TABLE threads ADD COLUMN seen_count INTEGER NOT NULL DEFAULT 1",
             "created_by": "ALTER TABLE threads ADD COLUMN created_by TEXT NOT NULL DEFAULT 'user'",
+            "created_turn": "ALTER TABLE threads ADD COLUMN created_turn INTEGER",
+            "last_seen_turn": "ALTER TABLE threads ADD COLUMN last_seen_turn INTEGER",
+        }
+        for col, sql in migrations.items():
+            if col not in cols:
+                cur.execute(sql)
+        self.conn.commit()
+
+
+    def _ensure_word_columns(self) -> None:
+        cur = self.conn.cursor()
+        cols = {row["name"] for row in cur.execute("PRAGMA table_info(words)").fetchall()}
+        migrations = {
+            "first_seen_turn": "ALTER TABLE words ADD COLUMN first_seen_turn INTEGER",
+            "last_seen_turn": "ALTER TABLE words ADD COLUMN last_seen_turn INTEGER",
         }
         for col, sql in migrations.items():
             if col not in cols:
@@ -356,7 +392,9 @@ class ThreadedConceptMemoryStore:
                 weight REAL NOT NULL DEFAULT 1.0,
                 seen_count INTEGER NOT NULL DEFAULT 1,
                 first_seen TEXT NOT NULL,
-                last_seen TEXT NOT NULL
+                last_seen TEXT NOT NULL,
+                first_seen_turn INTEGER,
+                last_seen_turn INTEGER
             )
             """
         )
@@ -372,9 +410,23 @@ class ThreadedConceptMemoryStore:
                 created_at TEXT,
                 last_seen TEXT,
                 seen_count INTEGER NOT NULL DEFAULT 1,
-                created_by TEXT NOT NULL DEFAULT 'user'
+                created_by TEXT NOT NULL DEFAULT 'user',
+                created_turn INTEGER,
+                last_seen_turn INTEGER
             )
             """
+        )
+
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS conversation_state (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                current_turn INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+        cur.execute(
+            "INSERT OR IGNORE INTO conversation_state(id, current_turn) VALUES (1, 0)"
         )
 
         cur.execute(
@@ -392,6 +444,7 @@ class ThreadedConceptMemoryStore:
         )
 
         self._ensure_thread_columns()
+        self._ensure_word_columns()
         self._ensure_exposure_columns()
 
         cur.execute(
@@ -416,9 +469,10 @@ class ThreadedConceptMemoryStore:
         cur.execute("CREATE INDEX IF NOT EXISTS idx_conversation_exposures_word ON conversation_exposures(word)")
         self.conn.commit()
 
-    def create_thread(self, words: list[ExtractedWord], source_text: str | None, thread_strength_mode: str = "count", created_by: str = "user") -> str:
+    def create_thread(self, words: list[ExtractedWord], source_text: str | None, thread_strength_mode: str = "count", created_by: str = "user", turn_no: int | None = None) -> str:
         now = now_iso()
         date = now[:10]
+        current_turn = turn_no if turn_no is not None else self.begin_turn()
         thread_strength_mode = normalize_thread_strength_mode(thread_strength_mode)
         created_by = normalize_created_by(created_by)
 
@@ -456,13 +510,13 @@ class ThreadedConceptMemoryStore:
                 cur.execute(
                     """
                     UPDATE threads
-                    SET strength = ?, seen_count = ?, last_seen = ?, created_by = ?
+                    SET strength = ?, seen_count = ?, last_seen = ?, created_by = ?, last_seen_turn = ?
                     WHERE thread_id = ?
                     """,
-                    (min(float(existing["strength"]) + 0.45, 4.0), int(existing["seen_count"]) + 1, now, created_by, thread_id),
+                    (min(float(existing["strength"]) + 0.45, 4.0), int(existing["seen_count"]) + 1, now, created_by, current_turn, thread_id),
                 )
                 for word, weight in normalized.items():
-                    self._upsert_word_node(cur, word, weight, now)
+                    self._upsert_word_node(cur, word, weight, now, current_turn)
                 self.conn.commit()
                 self.invalidate_trace_vocabulary_cache()
                 return thread_id
@@ -470,14 +524,14 @@ class ThreadedConceptMemoryStore:
         thread_id = "thread_" + uuid.uuid4().hex[:12]
         cur.execute(
             """
-            INSERT INTO threads(thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO threads(thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by, created_turn, last_seen_turn)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (thread_id, date, source_text, canonical_key, 1.0, now, now, 1, created_by),
+            (thread_id, date, source_text, canonical_key, 1.0, now, now, 1, created_by, current_turn, current_turn),
         )
 
         for word, weight in normalized.items():
-            word_id = self._upsert_word_node(cur, word, weight, now)
+            word_id = self._upsert_word_node(cur, word, weight, now, current_turn)
             cur.execute(
                 """
                 INSERT OR REPLACE INTO word_threads(word_id, thread_id, weight_in_thread, added_at)
@@ -489,33 +543,33 @@ class ThreadedConceptMemoryStore:
         self.invalidate_trace_vocabulary_cache()
         return thread_id
 
-    def _upsert_word_node(self, cur: sqlite3.Cursor, word: str, weight: float, now: str) -> str:
+    def _upsert_word_node(self, cur: sqlite3.Cursor, word: str, weight: float, now: str, current_turn: int | None = None) -> str:
         node = self.get_word_by_text(word)
         if node is None:
             word_id = "word_" + uuid.uuid4().hex[:12]
             cur.execute(
                 """
-                INSERT INTO words(word_id, word, strength, weight, seen_count, first_seen, last_seen)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO words(word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (word_id, word, 1.0, weight, 1, now, now),
+                (word_id, word, 1.0, weight, 1, now, now, current_turn, current_turn),
             )
             return word_id
         word_id = node.word_id
         cur.execute(
             """
             UPDATE words
-            SET strength = ?, weight = ?, seen_count = ?, last_seen = ?
+            SET strength = ?, weight = ?, seen_count = ?, last_seen = ?, last_seen_turn = COALESCE(?, last_seen_turn)
             WHERE word_id = ?
             """,
-            (min(node.strength + DEFAULT_REINFORCE_AMOUNT, DEFAULT_MAX_STRENGTH), max(node.weight, weight), node.seen_count + 1, now, word_id),
+            (min(node.strength + DEFAULT_REINFORCE_AMOUNT, DEFAULT_MAX_STRENGTH), max(node.weight, weight), node.seen_count + 1, now, current_turn, word_id),
         )
         return word_id
 
     def get_word_by_text(self, word: str) -> Optional[WordNode]:
         row = self.conn.execute(
             """
-            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen
+            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn
             FROM words
             WHERE word = ?
             """,
@@ -526,7 +580,7 @@ class ThreadedConceptMemoryStore:
     def get_word_by_id(self, word_id: str) -> Optional[WordNode]:
         row = self.conn.execute(
             """
-            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen
+            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn
             FROM words
             WHERE word_id = ?
             """,
@@ -602,7 +656,7 @@ class ThreadedConceptMemoryStore:
     def get_thread(self, thread_id: str) -> Optional[Thread]:
         row = self.conn.execute(
             """
-            SELECT thread_id, date, source_text, canonical_key, strength, created_at, last_seen, seen_count, created_by
+            SELECT *
             FROM threads
             WHERE thread_id = ?
             """,
@@ -622,6 +676,10 @@ class ThreadedConceptMemoryStore:
             last_seen=row["last_seen"] or row["date"],
             seen_count=int(row["seen_count"]),
             created_by=normalize_created_by(row["created_by"]),
+            created_turn=int(row["created_turn"]) if row["created_turn"] is not None else None,
+            last_seen_turn=int(row["last_seen_turn"]) if row["last_seen_turn"] is not None else None,
+            source_event_id=row["source_event_id"] if "source_event_id" in row.keys() else None,
+            subject_bindings=(get_thread_subject_bindings(self, thread_id) if "thread_subject_bindings" in {r["name"] for r in self.conn.execute("SELECT name FROM sqlite_master WHERE type='table'")} else []),
         )
 
     def list_threads(self, limit: int = 20) -> list[Thread]:
@@ -644,7 +702,7 @@ class ThreadedConceptMemoryStore:
     def list_words(self, limit: int = 100) -> list[WordNode]:
         rows = self.conn.execute(
             """
-            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen
+            SELECT word_id, word, strength, weight, seen_count, first_seen, last_seen, first_seen_turn, last_seen_turn
             FROM words
             ORDER BY seen_count DESC, word ASC
             LIMIT ?
@@ -666,9 +724,20 @@ class ThreadedConceptMemoryStore:
         ).fetchone()
         return row is not None
 
+    def get_current_turn_no(self) -> int:
+        row = self.conn.execute("SELECT current_turn FROM conversation_state WHERE id = 1").fetchone()
+        return int(row["current_turn"]) if row else 0
+
     def get_next_turn_no(self) -> int:
-        row = self.conn.execute("SELECT COALESCE(MAX(turn_no), 0) + 1 AS next_turn FROM conversation_exposures").fetchone()
-        return int(row["next_turn"]) if row else 1
+        return self.get_current_turn_no() + 1
+
+    def begin_turn(self) -> int:
+        """Advance and persist the single authoritative conversation turn counter."""
+        cur = self.conn.cursor()
+        cur.execute("UPDATE conversation_state SET current_turn = current_turn + 1 WHERE id = 1")
+        row = cur.execute("SELECT current_turn FROM conversation_state WHERE id = 1").fetchone()
+        self.conn.commit()
+        return int(row["current_turn"]) if row else 1
 
     def get_fatigue(self, word: str, recent_turns: int = 10, exposure_type: str = "prompt") -> int:
         next_turn = self.get_next_turn_no()
@@ -687,7 +756,9 @@ class ThreadedConceptMemoryStore:
 
     def record_exposures(self, gated: GatedContext, turn_no: Optional[int] = None, exposure_type: str = "prompt", response_text: str = "") -> int:
         if turn_no is None:
-            turn_no = self.get_next_turn_no()
+            turn_no = self.get_current_turn_no()
+            if turn_no <= 0:
+                turn_no = self.begin_turn()
         now = now_iso()
         cur = self.conn.cursor()
         for gw in gated.words:
@@ -708,8 +779,9 @@ class ThreadedConceptMemoryStore:
         self.conn.commit()
         return turn_no
 
-    def reinforce_seen(self, activated_words: list[ActivatedWord]) -> None:
+    def reinforce_seen(self, activated_words: list[ActivatedWord], turn_no: int | None = None) -> None:
         now = now_iso()
+        current_turn = turn_no if turn_no is not None else self.get_current_turn_no()
         cur = self.conn.cursor()
         for aw in activated_words:
             node = self.get_word_by_text(aw.word)
@@ -720,13 +792,14 @@ class ThreadedConceptMemoryStore:
             cur.execute(
                 """
                 UPDATE words
-                SET strength = ?, seen_count = ?, last_seen = ?
+                SET strength = ?, seen_count = ?, last_seen = ?, last_seen_turn = ?
                 WHERE word_id = ?
                 """,
                 (
                     min(node.strength + gain, DEFAULT_MAX_STRENGTH),
                     node.seen_count + 1,
                     now,
+                    current_turn,
                     node.word_id,
                 ),
             )
@@ -798,9 +871,25 @@ class ActivationEngine:
         common_bonus_multiplier: float = 0.45,
         mutual_amplification: float = 0.12,
         thread_strength_mode: str = "count",
+        half_life_turns: float = 0.0,
+        turn_decay_target: str = "none",
     ) -> None:
         self.store = store
         self.half_life_days = half_life_days
+        self.half_life_turns = half_life_turns
+
+        if turn_decay_target not in {
+            "none",
+            "thread",
+            "word",
+            "both",
+        }:
+            raise ValueError(
+                "turn_decay_target must be one of: "
+                "none, thread, word, both"
+            )
+
+        self.turn_decay_target = turn_decay_target
         self.max_depth = max_depth
         self.common_bonus_multiplier = common_bonus_multiplier
         self.mutual_amplification = mutual_amplification
@@ -1011,22 +1100,129 @@ class ActivationEngine:
                     effective_strength=self._thread_effective_strength(thread, now),
                     same_key_thread_count=self.store.count_threads_by_canonical_key(thread.canonical_key),
                     created_by=thread.created_by,
+                    created_turn=thread.created_turn,
+                    last_seen_turn=thread.last_seen_turn,
+                    age_since_created_turns=(max(self.store.get_current_turn_no() - thread.created_turn, 0) if thread.created_turn is not None else None),
+                    age_since_seen_turns=(max(self.store.get_current_turn_no() - thread.last_seen_turn, 0) if thread.last_seen_turn is not None else None),
+                    source_event_id=thread.source_event_id,
+                    subject_bindings=list(thread.subject_bindings),
                 )
             )
 
         return ActivationResult(input_words, activated_words, activated_threads, traces)
 
-    def _thread_effective_strength(self, thread: Thread, now: str) -> float:
-        days = max(days_between_iso(thread.last_seen, now), 0.0)
-        time_decay = math.exp(-days / self.half_life_days)
-        if self.thread_strength_mode == "weighted":
-            return thread.strength * time_decay
-        return 1.0 * time_decay
+    def _turn_decay(
+        self,
+        last_seen_turn: int | None,
+        target: str,
+    ) -> float:
+        """Return optional target-specific conversation-Turn decay."""
 
-    def _word_score(self, node: WordNode, activation: float, depth: int, now: str) -> float:
-        days = max(days_between_iso(node.last_seen, now), 0.0)
-        time_decay = math.exp(-days / self.half_life_days)
-        return activation * node.weight * node.strength * DEPTH_DECAY.get(depth, 0.03) * time_decay
+        if self.half_life_turns <= 0:
+            return 1.0
+
+        enabled = (
+            self.turn_decay_target == "both"
+            or self.turn_decay_target == target
+        )
+
+        if not enabled:
+            return 1.0
+
+        if last_seen_turn is None:
+            return 1.0
+
+        current_turn = self.store.get_current_turn_no()
+
+        age_turns = max(
+            current_turn - int(last_seen_turn),
+            0,
+        )
+
+        return turn_decay_reference(
+            age_turns,
+            self.half_life_turns,
+        )
+
+    def _combined_decay(
+        self,
+        time_decay: float,
+        last_seen_turn: int | None,
+        target: str,
+    ) -> float:
+        """Combine time and target-specific Turn decay."""
+
+        turn_decay = self._turn_decay(
+            last_seen_turn,
+            target,
+        )
+
+        return min(
+            time_decay,
+            turn_decay,
+        )
+
+    def _thread_effective_strength(self, thread: Thread, now: str) -> float:
+        days = max(
+            days_between_iso(
+                thread.last_seen,
+                now,
+            ),
+            0.0,
+        )
+
+        time_decay = current_time_decay(
+            days,
+            self.half_life_days,
+        )
+
+        effective_decay = self._combined_decay(
+            time_decay,
+            thread.created_turn,
+            "thread",
+        )
+
+        if self.thread_strength_mode == "weighted":
+            return (
+                thread.strength
+                * effective_decay
+            )
+
+        return effective_decay
+
+    def _word_score(
+        self,
+        node: WordNode,
+        activation: float,
+        depth: int,
+        now: str,
+    ) -> float:
+        days = max(
+            days_between_iso(
+                node.last_seen,
+                now,
+            ),
+            0.0,
+        )
+
+        time_decay = current_time_decay(
+            days,
+            self.half_life_days,
+        )
+
+        effective_decay = self._combined_decay(
+            time_decay,
+            node.last_seen_turn,
+            "word",
+        )
+
+        return (
+            activation
+            * node.weight
+            * node.strength
+            * DEPTH_DECAY.get(depth, 0.03)
+            * effective_decay
+        )
 
 
 
@@ -1182,6 +1378,12 @@ class ActivationGate:
                     effective_strength=th.effective_strength,
                     same_key_thread_count=th.same_key_thread_count,
                     created_by=th.created_by,
+                    created_turn=th.created_turn,
+                    last_seen_turn=th.last_seen_turn,
+                    age_since_created_turns=th.age_since_created_turns,
+                    age_since_seen_turns=th.age_since_seen_turns,
+                    source_event_id=th.source_event_id,
+                    subject_bindings=list(th.subject_bindings),
                 )
             )
 
@@ -1364,6 +1566,13 @@ class ActivationGate:
                 created_by_counts[origin] = created_by_counts.get(origin, 0) + 1
             dominant_created_by = max(created_by_counts.items(), key=lambda kv: (kv[1], kv[0]))[0] if created_by_counts else None
             source_texts: list[str] = []
+            source_event_ids: list[str] = []
+            subject_bindings_by_thread: dict[str, list[StoredSubjectBinding]] = {
+                member.thread_id: list(member.subject_bindings) for member in members
+            }
+            for member in members:
+                if member.source_event_id and member.source_event_id not in source_event_ids:
+                    source_event_ids.append(member.source_event_id)
             if self.store is not None and hasattr(self.store, "get_thread"):
                 for thread_id in member_thread_ids:
                     stored_thread = self.store.get_thread(thread_id)
@@ -1391,6 +1600,8 @@ class ActivationGate:
                     created_by_counts=created_by_counts,
                     dominant_created_by=dominant_created_by,
                     source_texts=source_texts,
+                    source_event_ids=source_event_ids,
+                    subject_bindings_by_thread=subject_bindings_by_thread,
                 )
             )
         result.sort(key=lambda th: (th.group_score, th.score), reverse=True)
@@ -1612,8 +1823,11 @@ def build_response_prompt(user_input: str, activation: ActivationResult, include
     lines.append("励起された単語とthreadは正確な文章記憶ではなく連想の手がかりである。")
     lines.append("複数の入力語が同じthreadを指している場合、そのthreadをより強い手がかりとして扱う。")
     lines.append("Gated Recall Context がある場合は、それを優先し、Suppressed Words は返答の主材料にしない。")
+    lines.append("想起できなかった過去の事実・出来事・人物関係・好み・境界を、推測で補って記憶として作らない。")
+    lines.append("十分な手がかりがない場合は、無理に答えを作らず『思い出せない』『はっきりしない』という不確実さをそのまま表現してよい。")
     lines.append("回答では、必要なら『思い浮かんだ』『つながって出てきた』のように自然な想起として表現する。")
     lines.append("断定しすぎず、自然な想起として短く返す。")
+
     return "\n".join(lines)
 
 
@@ -1634,7 +1848,8 @@ def print_activation(result: ActivationResult, trace_limit: int = 80) -> None:
         matched = ", ".join(th.matched_words) if th.matched_words else "-"
         by = ", ".join(th.activated_by[:4]) if th.activated_by else "-"
         bonus = f" bonus={th.common_bonus:.4f}" if th.common_bonus > 0 else ""
-        print(f"  - {th.thread_id} score={th.score:.4f} base={th.base_score:.4f}{bonus} key={th.canonical_key} origin={th.created_by} same_key_thread_count={th.same_key_thread_count} effective_strength={th.effective_strength:.4f} matched={matched} activated_by={by} date={th.date}: {' / '.join(th.words)}")
+        turn_age = f" created_turn={th.created_turn} last_seen_turn={th.last_seen_turn} age_created_turns={th.age_since_created_turns} age_seen_turns={th.age_since_seen_turns}"
+        print(f"  - {th.thread_id} score={th.score:.4f} base={th.base_score:.4f}{bonus} key={th.canonical_key} origin={th.created_by} same_key_thread_count={th.same_key_thread_count} effective_strength={th.effective_strength:.4f}{turn_age} matched={matched} activated_by={by} date={th.date}: {' / '.join(th.words)}")
 
     print("\n[Activation Trace]")
     if not result.traces:
@@ -1905,8 +2120,37 @@ def clamp(v: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, v))
 
 
-def now_iso() -> str:
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+class Clock:
+    """Injectable UTC time source. Production uses SystemClock; tests may use FakeClock."""
+    def now(self) -> dt.datetime:
+        raise NotImplementedError
+
+
+class SystemClock(Clock):
+    def now(self) -> dt.datetime:
+        return dt.datetime.now(dt.timezone.utc)
+
+
+class FakeClock(Clock):
+    def __init__(self, current: dt.datetime | str) -> None:
+        if isinstance(current, str):
+            current = dt.datetime.fromisoformat(current)
+        if current.tzinfo is None:
+            current = current.replace(tzinfo=dt.timezone.utc)
+        self.current = current.astimezone(dt.timezone.utc)
+
+    def advance_days(self, days: float) -> None:
+        self.current += dt.timedelta(days=float(days))
+
+    def now(self) -> dt.datetime:
+        return self.current
+
+
+_SYSTEM_CLOCK = SystemClock()
+
+
+def now_iso(clock: Clock | None = None) -> str:
+    return (clock or _SYSTEM_CLOCK).now().isoformat(timespec="seconds")
 
 
 def days_between_iso(start: str, end: str) -> float:
@@ -1918,6 +2162,38 @@ def days_between_iso(start: str, end: str) -> float:
         return 0.0
 
 
+def current_time_decay(age_days: float, half_life_days: float) -> float:
+    """Return true half-life decay: at age == half_life_days strength is 0.5."""
+    if half_life_days <= 0:
+        raise ValueError("half_life_days must be greater than zero")
+    return 0.5 ** (max(float(age_days), 0.0) / float(half_life_days))
+
+
+def true_half_life_decay(age_days: float, half_life_days: float) -> float:
+    """Reference half-life curve used to verify production decay."""
+    if half_life_days <= 0:
+        raise ValueError("half_life_days must be greater than zero")
+    return 0.5 ** (max(float(age_days), 0.0) / float(half_life_days))
+
+
+def turn_decay_reference(
+    age_turns: int | float,
+    half_life_turns: int | float,
+) -> float:
+    """Offline Turn decay reference.
+
+    This function is diagnostic only. Production Recall does not use this
+    value and no Activation or Gate score is changed by Phase 5.
+    """
+    if float(half_life_turns) <= 0:
+        raise ValueError("half_life_turns must be greater than zero")
+
+    normalized_age = max(float(age_turns), 0.0)
+    return 0.5 ** (
+        normalized_age / float(half_life_turns)
+    )
+
+
 def row_to_word_node(row: sqlite3.Row) -> WordNode:
     return WordNode(
         word_id=row["word_id"],
@@ -1927,6 +2203,8 @@ def row_to_word_node(row: sqlite3.Row) -> WordNode:
         seen_count=int(row["seen_count"]),
         first_seen=row["first_seen"],
         last_seen=row["last_seen"],
+        first_seen_turn=int(row["first_seen_turn"]) if row["first_seen_turn"] is not None else None,
+        last_seen_turn=int(row["last_seen_turn"]) if row["last_seen_turn"] is not None else None,
     )
 
 
@@ -1965,7 +2243,24 @@ def build_components(args: argparse.Namespace) -> tuple[ThreadedConceptMemorySto
     extractor = create_extractor(args, chat_client=call_openai_compatible_chat, normalize_base_url=normalize_llm_base_url)
     if hasattr(extractor, "set_trace_vocabulary_provider"):
         extractor.set_trace_vocabulary_provider(store)
-    engine = ActivationEngine(store, args.half_life_days, args.max_depth, args.common_bonus, args.mutual_amplification, args.thread_strength_mode)
+    engine = ActivationEngine(
+        store,
+        args.half_life_days,
+        args.max_depth,
+        args.common_bonus,
+        args.mutual_amplification,
+        args.thread_strength_mode,
+        getattr(
+            args,
+            "half_life_turns",
+            0.0,
+        ),
+        getattr(
+            args,
+            "turn_decay_target",
+            "none",
+        ),
+    )
     response_timeout = getattr(args, "response_timeout", None) or args.timeout
     response_base_url = getattr(args, "chat_base_url", "") or args.base_url
     generator = ResponseGenerator(response_base_url, args.api_key, response_model, response_timeout)
@@ -1996,8 +2291,9 @@ def extract_normalized_words(
 def cmd_add(args: argparse.Namespace) -> int:
     store, extractor, _, _ = build_components(args)
     try:
+        turn_no = store.begin_turn()
         words = extract_normalized_words(args, extractor, args.text, args.role)
-        thread_id = store.create_thread(words, source_text=args.text, thread_strength_mode=args.thread_strength_mode, created_by=args.role)
+        thread_id = store.create_thread(words, source_text=args.text, thread_strength_mode=args.thread_strength_mode, created_by=args.role, turn_no=turn_no)
         print(f"saved: {thread_id}")
         print("words:", " / ".join(f"{w.word}({w.weight:.2f})" for w in words))
         return 0
@@ -2008,6 +2304,7 @@ def cmd_add(args: argparse.Namespace) -> int:
 def cmd_ask(args: argparse.Namespace) -> int:
     store, extractor, engine, generator = build_components(args)
     try:
+        turn_no = store.begin_turn()
         words = extract_normalized_words(args, extractor, args.text, args.role)
         result = engine.activate(words, args.top_words, args.top_threads)
         print(f"\n[Storage Mode]\n{args.thread_strength_mode}")
@@ -2017,7 +2314,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
         if gate is not None:
             print_gated_context(gated)
         if not args.no_reinforce:
-            store.reinforce_seen(result.activated_words)
+            store.reinforce_seen(result.activated_words, turn_no=turn_no,)
         response_text = ""
         if not args.no_response:
             print("\n[Response]")
@@ -2028,7 +2325,7 @@ def cmd_ask(args: argparse.Namespace) -> int:
             print("(skipped)")
             print("reason=no_response_mode")
         if gated is not None:
-            turn_no = store.record_exposures(gated, exposure_type="prompt")
+            turn_no = store.record_exposures(gated, turn_no=turn_no, exposure_type="prompt")
             if response_text:
                 store.record_exposures(gated, turn_no=turn_no, exposure_type="response", response_text=response_text)
         return 0
@@ -2160,6 +2457,7 @@ def cmd_chat(args: argparse.Namespace) -> int:
                 mode = "ask"
                 text = text[5:].strip()
 
+            turn_no = store.begin_turn()
             words = extract_normalized_words(args, extractor, text, "user")
 
             if mode in {"ask", "ask_then_add"}:
@@ -2170,19 +2468,199 @@ def cmd_chat(args: argparse.Namespace) -> int:
                 gated = gate.gate(result) if gate is not None else None
                 if gate is not None:
                     print_gated_context(gated)
-                store.reinforce_seen(result.activated_words)
+                store.reinforce_seen(result.activated_words, turn_no=turn_no)
                 print("\n[Response]")
                 response_text = generator.generate(text, result, args.response_include_trace, args.response_trace_limit, gated=gated, prompt_view=args.prompt_view, origin_order=args.origin_order)
                 print(response_text)
                 if gated is not None:
-                    turn_no = store.record_exposures(gated, exposure_type="prompt")
+                    store.record_exposures(gated, turn_no=turn_no, exposure_type="prompt")
                     store.record_exposures(gated, turn_no=turn_no, exposure_type="response", response_text=response_text)
 
             if mode in {"add", "ask_then_add"}:
-                thread_id = store.create_thread(words, source_text=text, thread_strength_mode=args.thread_strength_mode, created_by="user")
+                thread_id = store.create_thread(words, source_text=text, thread_strength_mode=args.thread_strength_mode, created_by="user", turn_no=turn_no)
                 print(f"\n[saved] {thread_id}: " + " / ".join(w.word for w in words))
 
         return 0
+    finally:
+        store.close()
+
+
+def cmd_decay_check(args: argparse.Namespace) -> int:
+    """Verify true half-life decay and the virtual clock."""
+    period = float(args.half_life_days)
+    ages = [0.0, period / 2.0, period, period * 2.0]
+    print("[Decay Check]")
+    print(f"configured_half_life_days={period:g}")
+    print("production_formula=0.5 ** (age_days / half_life_days)")
+    print("age_days production_decay expected_half_life_decay")
+    for age in ages:
+        actual = current_time_decay(age, period)
+        expected = 0.5 ** (age / period)
+        if not math.isclose(actual, expected, rel_tol=1e-12, abs_tol=1e-12):
+            raise AssertionError(f"half-life decay mismatch at age={age}: actual={actual} expected={expected}")
+        print(f"{age:8.3f} {actual:16.6f} {expected:24.6f}")
+
+    fake_clock = FakeClock("2026-01-01T00:00:00+00:00")
+    start = now_iso(fake_clock)
+    fake_clock.advance_days(period / 2.0)
+    mid = now_iso(fake_clock)
+    fake_clock.advance_days(period / 2.0)
+    end = now_iso(fake_clock)
+    mid_age = days_between_iso(start, mid)
+    end_age = days_between_iso(start, end)
+    if not math.isclose(mid_age, period / 2.0, abs_tol=1e-12):
+        raise AssertionError(f"fake clock midpoint failed: {mid_age}")
+    if not math.isclose(end_age, period, abs_tol=1e-12):
+        raise AssertionError(f"fake clock endpoint failed: {end_age}")
+    virtual_decay = current_time_decay(end_age, period)
+    if not math.isclose(virtual_decay, 0.5, rel_tol=1e-12, abs_tol=1e-12):
+        raise AssertionError(f"fake clock decay failed: {virtual_decay}")
+    print(f"virtual_clock_start={start}")
+    print(f"virtual_clock_mid={mid} age_days={mid_age:g}")
+    print(f"virtual_clock_end={end} age_days={end_age:g} decay={virtual_decay:.6f}")
+    print("virtual_clock_check=PASS")
+    print("status=PASS (true half-life production behavior verified)")
+    return 0
+
+
+def cmd_turn_decay_check(args: argparse.Namespace) -> int:
+    """Compare candidate Turn half-lives without changing Recall scoring."""
+
+    ages = [int(value) for value in args.age_turns]
+    half_lives = [int(value) for value in args.half_life_turns]
+
+    if any(value < 0 for value in ages):
+        raise ValueError("age_turns must be zero or greater")
+
+    if any(value <= 0 for value in half_lives):
+        raise ValueError("half_life_turns must be greater than zero")
+
+    print("[Turn Decay Check - offline only]")
+    print("production_recall_changed=false")
+    print(
+        "formula=0.5 ** "
+        "(age_turns / half_life_turns)"
+    )
+
+    header = (
+        "age_turns"
+        + "".join(
+            f" HL{half_life:>8}"
+            for half_life in half_lives
+        )
+    )
+    print(header)
+
+    for age in ages:
+        values = [
+            turn_decay_reference(age, half_life)
+            for half_life in half_lives
+        ]
+        print(
+            f"{age:9d}"
+            + "".join(
+                f" {value:10.6f}"
+                for value in values
+            )
+        )
+
+    if not args.analysis_db:
+        return 0
+
+    store = ThreadedConceptMemoryStore(args.analysis_db)
+
+    try:
+        current_turn = store.get_current_turn_no()
+        now = now_iso()
+
+        print()
+        print(
+            f"[DB Turn Age] "
+            f"db={args.analysis_db} "
+            f"current_turn={current_turn}"
+        )
+
+        rows = store.conn.execute(
+            """
+            SELECT
+                thread_id,
+                source_text,
+                created_at,
+                last_seen,
+                created_turn,
+                last_seen_turn
+            FROM threads
+            WHERE created_turn IS NOT NULL
+            ORDER BY created_turn ASC, rowid ASC
+            """
+        ).fetchall()
+
+        if args.limit > 0:
+            rows = rows[-args.limit:]
+
+        if not rows:
+            print("(no turn-aware threads)")
+            return 0
+
+        for row in rows:
+            created_turn = int(row["created_turn"])
+
+            if row["last_seen_turn"] is None:
+                last_seen_turn = created_turn
+            else:
+                last_seen_turn = int(row["last_seen_turn"])
+
+            age_created_turns = max(
+                current_turn - created_turn,
+                0,
+            )
+            age_seen_turns = max(
+                current_turn - last_seen_turn,
+                0,
+            )
+
+            timestamp = str(
+                row["last_seen"]
+                or row["created_at"]
+                or now
+            )
+
+            age_days = max(
+                days_between_iso(timestamp, now),
+                0.0,
+            )
+
+            time_decay = current_time_decay(
+                age_days,
+                args.half_life_days,
+            )
+
+            turn_candidates = " ".join(
+                (
+                    f"HL{half_life}="
+                    f"{turn_decay_reference(age_seen_turns, half_life):.6f}"
+                )
+                for half_life in half_lives
+            )
+
+            source = (
+                row["source_text"] or ""
+            ).replace("\n", " ")[:80]
+
+            print(
+                f"thread={row['thread_id']} "
+                f"created_turn={created_turn} "
+                f"last_seen_turn={last_seen_turn} "
+                f"age_created_turns={age_created_turns} "
+                f"age_seen_turns={age_seen_turns} "
+                f"age_days={age_days:.4f} "
+                f"time_decay={time_decay:.6f} "
+                f"{turn_candidates} "
+                f"source={source!r}"
+            )
+
+        return 0
+
     finally:
         store.close()
 
@@ -3314,6 +3792,9 @@ def build_activation_analysis(activation: ActivationResult, store: ThreadedConce
                 "source_text": thread.source_text, "words": thread.words,
                 "created_by": thread.created_by, "canonical_key": thread.canonical_key,
                 "strength": thread.strength, "seen_count": thread.seen_count,
+                "created_turn": thread.created_turn, "last_seen_turn": thread.last_seen_turn,
+                "age_since_created_turns": (max(store.get_current_turn_no() - thread.created_turn, 0) if thread.created_turn is not None else None),
+                "age_since_seen_turns": (max(store.get_current_turn_no() - thread.last_seen_turn, 0) if thread.last_seen_turn is not None else None),
             }
     targets = {}
     for target in expected_words:
@@ -3341,7 +3822,7 @@ def build_activation_analysis(activation: ActivationResult, store: ThreadedConce
 def _thread_audit_dict(thread: Thread | None) -> dict[str, Any] | None:
     if thread is None:
         return None
-    return {"source_text": thread.source_text, "words": thread.words, "created_by": thread.created_by, "canonical_key": thread.canonical_key, "strength": thread.strength, "seen_count": thread.seen_count}
+    return {"source_text": thread.source_text, "words": thread.words, "created_by": thread.created_by, "canonical_key": thread.canonical_key, "strength": thread.strength, "seen_count": thread.seen_count, "created_turn": thread.created_turn, "last_seen_turn": thread.last_seen_turn}
 
 
 def build_research_log_record(event: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
@@ -4528,6 +5009,30 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--extractor-timeout", type=float, default=None)
     parser.add_argument("--response-timeout", type=float, default=None)
     parser.add_argument("--half-life-days", type=float, default=DEFAULT_HALF_LIFE_DAYS)
+    parser.add_argument(
+        "--half-life-turns",
+        type=float,
+        default=0.0,
+        help=(
+            "Optional conversational Turn half-life. "
+            "0 disables Turn decay and preserves "
+            "time-only Recall behavior."
+        ),
+    )
+    parser.add_argument(
+        "--turn-decay-target",
+        choices=[
+            "none",
+            "thread",
+            "word",
+            "both",
+        ],
+        default="none",
+        help=(
+            "Where optional Turn decay is applied. "
+            "Default none preserves time-only behavior."
+        ),
+    )
     parser.add_argument("--max-depth", type=int, default=DEFAULT_MAX_DEPTH)
     parser.add_argument("--top-words", type=int, default=20)
     parser.add_argument("--top-threads", type=int, default=8)
@@ -4590,6 +5095,51 @@ def make_parser() -> argparse.ArgumentParser:
     p_chat = sub.add_parser("chat")
     p_chat.set_defaults(func=cmd_chat)
 
+    p_decay = sub.add_parser("decay-check", help="Verify true half-life decay and virtual-clock behavior.")
+    p_decay.add_argument("--half-life-days", type=float, default=DEFAULT_HALF_LIFE_DAYS)
+    p_decay.set_defaults(func=cmd_decay_check)
+
+    p_turn_decay = sub.add_parser(
+        "turn-decay-check",
+        help=(
+            "Compare candidate Turn half-lives offline; "
+            "Production Recall is unchanged."
+        ),
+    )
+    p_turn_decay.add_argument(
+        "--age-turns",
+        type=int,
+        nargs="+",
+        default=[10, 50, 100, 200, 300],
+    )
+    p_turn_decay.add_argument(
+        "--half-life-turns",
+        type=int,
+        nargs="+",
+        default=[50, 100, 200],
+    )
+    p_turn_decay.add_argument(
+        "--half-life-days",
+        type=float,
+        default=DEFAULT_HALF_LIFE_DAYS,
+    )
+    p_turn_decay.add_argument(
+        "--analysis-db",
+        default="",
+        help=(
+            "Optional existing DB whose stored Turn ages "
+            "are compared offline."
+        ),
+    )
+    p_turn_decay.add_argument(
+        "--limit",
+        type=int,
+        default=20,
+    )
+    p_turn_decay.set_defaults(
+        func=cmd_turn_decay_check
+    )
+
     p_config = sub.add_parser("config")
     p_config.add_argument("--generate-test", action="store_true")
     p_config.set_defaults(func=cmd_config)
@@ -4642,6 +5192,21 @@ def make_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--extractor-timeout", type=float, default=argparse.SUPPRESS)
     p_eval.add_argument("--response-timeout", type=float, default=argparse.SUPPRESS)
     p_eval.add_argument("--half-life-days", type=float, default=argparse.SUPPRESS)
+    p_eval.add_argument(
+        "--half-life-turns",
+        type=float,
+        default=argparse.SUPPRESS,
+    )
+    p_eval.add_argument(
+        "--turn-decay-target",
+        choices=[
+            "none",
+            "thread",
+            "word",
+            "both",
+        ],
+        default=argparse.SUPPRESS,
+    )
     p_eval.add_argument("--max-depth", type=int, default=argparse.SUPPRESS)
     p_eval.add_argument("--top-words", type=int, default=argparse.SUPPRESS)
     p_eval.add_argument("--top-threads", type=int, default=argparse.SUPPRESS)

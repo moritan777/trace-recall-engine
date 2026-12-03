@@ -13,6 +13,14 @@ from typing import Any, Callable
 
 from .base import ExtractedWord, clamp, dedupe_extracted_words, normalize_word, parse_json_object
 from .fallback import fallback_extract_words
+from trace_recall.experience_units import (
+    MAX_EXPERIENCE_UNITS_PER_SOURCE,
+    ExperienceExtractionResult,
+    ParticipantContext,
+    ExtractedExperience,
+    SubjectBinding,
+    SubjectOwner,
+)
 
 ChatClient = Callable[..., str]
 
@@ -53,6 +61,241 @@ class LLMTraceExtractor:
         finally:
             metadata["elapsed_ms"] = (time.perf_counter() - started) * 1000.0
             self.last_result_metadata = metadata
+
+
+    def extract_experiences(
+        self,
+        text: str,
+        created_by: str,
+        context: list[dict[str, str]] | None = None,
+        participants: ParticipantContext | None = None,
+        assistant_name: str | None = None,
+    ) -> ExperienceExtractionResult:
+        """Shadow-extract independently recallable experience units.
+
+        This method does not participate in the production save/recall path.
+        It performs one LLM call that jointly decides experience boundaries,
+        subject bindings, and trace words.  Failure returns one UNKNOWN unit
+        with the official word fallback, preserving the original utterance.
+        """
+        created_by = (created_by or "").strip().lower()
+        if participants is None:
+            participants = ParticipantContext(self_display_name=assistant_name)
+        if created_by not in {"user", "assistant"}:
+            raise ValueError("created_by must be 'user' or 'assistant'")
+        if not text.strip():
+            raise ValueError("text must not be blank")
+
+        started = time.perf_counter()
+        metadata = {
+            "configured_extractor": "llm",
+            "actual_extractor": "fallback",
+            "llm_attempted": bool(self.base_url),
+            "llm_succeeded": False,
+            "fallback_used": True,
+            "failure_type": "NONE",
+            "failure_message": "",
+            "model": self.model,
+            "timeout_sec": self.timeout_sec,
+            "mode": "experience_units_shadow",
+        }
+        try:
+            if self.base_url:
+                try:
+                    result = self._extract_experiences_with_llm(
+                        text=text,
+                        created_by=created_by,
+                        context=context,
+                        participants=participants,
+                    )
+                    metadata.update(
+                        actual_extractor="llm",
+                        llm_succeeded=True,
+                        fallback_used=False,
+                        experience_count=len(result.experiences),
+                    )
+                    return result
+                except Exception as exc:
+                    metadata.update(
+                        failure_type=_failure_type(exc),
+                        failure_message=str(exc)[:500],
+                    )
+                    print(
+                        f"[warn] LLM experience extraction failed, UNKNOWN fallback used: {exc}",
+                        file=sys.stderr,
+                    )
+            result = self._fallback_experience_result(text)
+            metadata["experience_count"] = len(result.experiences)
+            return result
+        finally:
+            metadata["elapsed_ms"] = (time.perf_counter() - started) * 1000.0
+            self.last_experience_result_metadata = metadata
+
+    def _extract_experiences_with_llm(
+        self,
+        text: str,
+        created_by: str,
+        context: list[dict[str, str]] | None,
+        participants: ParticipantContext,
+    ) -> ExperienceExtractionResult:
+        if self.chat_client is None:
+            raise RuntimeError("LLM chat client is not configured")
+
+        self_name = participants.self_display_name or "unknown"
+        user_name = participants.user_display_name or "unknown"
+        system = f"""You extract independently recallable experience units from one utterance.
+Return strict JSON only. Preserve the input language and verbatim meaning.
+
+Known conversation participants:
+- SELF display name: {self_name}
+- USER display name: {user_name}
+Display names are identity hints, not exhaustive aliases and not deterministic string-matching rules.
+Resolve first-person, second-person, nicknames, omitted subjects, and quoted speech from the recorded speaker and language context.
+Treat subject metadata as a factual memory attribute, not a conversational guess.
+If the current utterance or supplied recent context does not contain sufficient evidence to identify the content subject, use UNKNOWN.
+Do not infer SELF merely because the user says someone previously "said", "liked", or "remembered" something.
+Do not infer USER merely because the recorded speaker is the user, and do not infer SELF merely because the recorded speaker is the assistant.
+
+A unit is an experience that may be useful to recall independently later.
+Do not split mechanically by periods, commas, or conjunctions.
+- Multiple sentences that describe the same subject, event, or state and merely add detail remain one unit.
+- One sentence containing independent experiences must be split.
+- A change of content subject is a strong reason to split.
+- Multiple subject bindings do not by themselves justify merging independent facts. If different subjects have independently recallable attributes, preferences, actions, or states, split them into separate units. Keep multiple subjects in one unit only when the relation/comparison itself is the independently recallable experience.
+- Return between 1 and {MAX_EXPERIENCE_UNITS_PER_SOURCE} units. Never return more than {MAX_EXPERIENCE_UNITS_PER_SOURCE}.
+- Apply the same rules to user and assistant utterances.
+
+For every unit, classify who the content is about:
+- SELF: the assistant itself ({self_name})
+- USER: the user
+- SHARED: one real or imagined experience, plan, possession, or world jointly shared by assistant and user
+- Do not add SHARED merely because both USER and SELF appear in the same unit. If the unit compares separate USER and SELF attributes, keep USER and SELF bindings without SHARED.
+- THIRD_PARTY: someone other than assistant and user
+- UNKNOWN: the subject cannot be safely determined
+
+The recorded speaker and content subject are different. Do not infer USER only because the speaker is user. Do not infer SELF only because the speaker is assistant.
+Quoted first-person language belongs to the quoted speaker, not automatically to the outer speaker.
+A subject is the entity to which the experience's state, action, preference, possession, or experience is attributed. Mere objects, places, destinations, or things being observed are not THIRD_PARTY subjects.
+A third party may be anonymous (for example, "that person"). Use THIRD_PARTY when it is clear the experience belongs to someone other than USER or SELF even if that person's identity is unknown. Use UNKNOWN only when the owner category itself cannot be determined.
+A unit may contain multiple subject bindings. Use UNKNOWN rather than guessing.
+Evidence must be a verbatim span from that unit, not a generated explanation.
+
+Extract short trace words useful for reconnecting each unit later. Preserve proper nouns. Do not translate. Weight range is 0.1 to 2.0.
+
+Schema:
+{{"experiences":[{{"text":"verbatim or minimally trimmed unit text","subjects":[{{"owner":"USER","confidence":0.95,"evidence":"verbatim span"}}],"words":[{{"word":"...","weight":1.0}}]}}]}}
+"""
+        compact_context: list[dict[str, str]] = []
+        for item in (context or [])[-2:]:
+            role = str(item.get("role", "")).strip().lower()
+            content = str(item.get("content", "")).strip()
+            if role in {"user", "assistant"} and content:
+                compact_context.append({"role": role, "content": content[:1000]})
+        user_message = json.dumps(
+            {
+                "recorded_speaker": created_by,
+                "participants": {
+                    "SELF": participants.self_display_name,
+                    "USER": participants.user_display_name,
+                },
+                "recent_context": compact_context,
+                "utterance": text,
+            },
+            ensure_ascii=False,
+        )
+        content = self.chat_client(
+            base_url=self.base_url,
+            api_key=self.api_key,
+            model=self.model,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_message},
+            ],
+            temperature=0.0,
+            max_tokens=1200,
+            timeout_sec=self.timeout_sec,
+        )
+        return self._parse_experience_response(text, content)
+
+    def _parse_experience_response(
+        self,
+        source_text: str,
+        content: str,
+    ) -> ExperienceExtractionResult:
+        data = parse_json_object(content)
+        rows = data.get("experiences")
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("experiences must be a non-empty list")
+        if len(rows) > MAX_EXPERIENCE_UNITS_PER_SOURCE:
+            raise ValueError(
+                f"experiences exceeds maximum {MAX_EXPERIENCE_UNITS_PER_SOURCE}"
+            )
+
+        experiences: list[ExtractedExperience] = []
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError("each experience must be an object")
+            unit_text = str(row.get("text", "")).strip()
+            if not unit_text:
+                raise ValueError("experience text must not be blank")
+
+            subjects_raw = row.get("subjects")
+            if not isinstance(subjects_raw, list) or not subjects_raw:
+                raise ValueError("experience subjects must be a non-empty list")
+            subjects: list[SubjectBinding] = []
+            for subject_raw in subjects_raw:
+                if not isinstance(subject_raw, dict):
+                    raise ValueError("each subject must be an object")
+                try:
+                    owner = SubjectOwner(str(subject_raw.get("owner", "UNKNOWN")).upper())
+                except ValueError as exc:
+                    raise ValueError("invalid subject owner") from exc
+                try:
+                    confidence = float(subject_raw.get("confidence", 0.0))
+                except (TypeError, ValueError) as exc:
+                    raise ValueError("invalid subject confidence") from exc
+                evidence_raw = subject_raw.get("evidence")
+                evidence = None if evidence_raw is None else str(evidence_raw).strip()
+                if evidence and evidence not in unit_text and evidence not in source_text:
+                    raise ValueError("subject evidence must be verbatim source text")
+                subjects.append(SubjectBinding(owner, confidence, evidence))
+
+            words_raw = row.get("words")
+            if not isinstance(words_raw, list) or not words_raw:
+                raise ValueError("experience words must be a non-empty list")
+            words: list[ExtractedWord] = []
+            for word_raw in words_raw:
+                if not isinstance(word_raw, dict):
+                    raise ValueError("each word must be an object")
+                word = normalize_word(str(word_raw.get("word", "")))
+                if not word:
+                    continue
+                try:
+                    weight = float(word_raw.get("weight", 1.0))
+                except (TypeError, ValueError):
+                    weight = 1.0
+                words.append(ExtractedWord(word, clamp(weight, 0.1, 2.0)))
+            words = dedupe_extracted_words(words)
+            if not words:
+                raise ValueError("experience contains no valid words")
+            experiences.append(ExtractedExperience(unit_text, subjects, words))
+
+        return ExperienceExtractionResult(source_text, experiences)
+
+    def _fallback_experience_result(self, text: str) -> ExperienceExtractionResult:
+        words = fallback_extract_words(text)
+        if not words:
+            words = [ExtractedWord(normalize_word(text) or "unknown", 0.1)]
+        return ExperienceExtractionResult(
+            source_text=text,
+            experiences=[
+                ExtractedExperience(
+                    text=text.strip(),
+                    subjects=[SubjectBinding(SubjectOwner.UNKNOWN, 0.0, None)],
+                    words=words,
+                )
+            ],
+        )
 
     def _extract_with_llm(self, text: str) -> list[ExtractedWord]:
         system = (
