@@ -49,7 +49,16 @@ class DynamicTraceDictionaryStoreTests(unittest.TestCase):
                 words = {item.word for item in extract_normalized_words(args, extractor, "OPPO Reno9で長期記憶を実装した", "user")}
                 self.assertTrue({"OPPO Reno9", "長期記憶"} <= words)
                 tables = {row[0] for row in sqlite3.connect(db).execute("SELECT name FROM sqlite_master WHERE type='table'")}
-                self.assertEqual({"words", "threads", "conversation_exposures", "word_threads"}, tables)
+                self.assertEqual(
+                    {
+                        "words",
+                        "threads",
+                        "conversation_exposures",
+                        "word_threads",
+                        "conversation_state",
+                    },
+                    tables,
+                )
             finally:
                 store.close()
 
