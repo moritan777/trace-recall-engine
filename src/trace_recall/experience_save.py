@@ -16,6 +16,8 @@ from .experience_metadata import (
     save_thread_subject_bindings,
 )
 from .experience_units import ExperienceExtractionResult
+from .extractors.base import ExtractedWord
+from .temporal_concept import TemporalConceptBinding
 
 
 @dataclass(frozen=True)
@@ -48,11 +50,15 @@ def save_experience_extraction(
     created_at: str | None = None,
     source_event_id: str | None = None,
     extractor_version: int = 1,
+    reference_time: datetime | None = None,
+    enable_temporal_binding: bool = True,
 ) -> SavedExperienceBatch:
     """Persist one extraction result without changing legacy save behavior.
 
     A missing turn_no advances the authoritative store turn exactly once.
     Every generated Thread receives that same turn_no and source_event_id.
+    When enable_temporal_binding is True and reference_time is provided (or parsed from created_at),
+    Temporal Concepts (DATE:YYYY-MM-DD, MONTH:YYYY-MM) are automatically extracted per experience unit.
     """
     created_by = (created_by or "").strip().lower()
     if created_by not in {"user", "assistant"}:
@@ -66,6 +72,16 @@ def save_experience_extraction(
         raise ValueError("turn_no must be >= 0")
     effective_created_at = created_at or _utc_now_iso()
 
+    # Determine reference_time for temporal concept binding
+    effective_ref_time = reference_time
+    if effective_ref_time is None and created_at:
+        try:
+            # Parse ISO format if provided
+            clean_ts = created_at.replace("Z", "+00:00")
+            effective_ref_time = datetime.fromisoformat(clean_ts)
+        except (ValueError, TypeError):
+            effective_ref_time = None
+
     event = create_source_event(
         store,
         source_text=extraction.source_text,
@@ -75,10 +91,21 @@ def save_experience_extraction(
         source_event_id=source_event_id,
     )
 
+    temporal_binder = TemporalConceptBinding() if enable_temporal_binding and effective_ref_time else None
+
     saved: list[SavedExperienceThread] = []
     for experience in extraction.experiences:
+        final_words = list(experience.words)
+        if temporal_binder and effective_ref_time:
+            t_concepts = temporal_binder.extract(experience.text, effective_ref_time)
+            existing_word_texts = {w.word for w in final_words}
+            for tc in t_concepts:
+                if tc.key not in existing_word_texts:
+                    final_words.append(ExtractedWord(tc.key, tc.weight))
+                    existing_word_texts.add(tc.key)
+
         thread_id = store.create_thread(
-            experience.words,
+            final_words,
             source_text=experience.text,
             created_by=created_by,
             turn_no=effective_turn,

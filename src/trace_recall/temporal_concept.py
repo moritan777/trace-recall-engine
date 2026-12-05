@@ -1,4 +1,4 @@
-"""Temporal Concept Binding and Cue Generation Prototype (Phase T1).
+"""Temporal Concept Binding and Cue Generation Prototype (Phase T1 & T2).
 
 Translates relative and absolute time expressions into absolute temporal concepts
 (e.g., DATE:YYYY-MM-DD, MONTH:YYYY-MM) relative to a reference time and timezone,
@@ -222,3 +222,44 @@ class TemporalCueGenerator:
             distance_days=0,
             weight=1.0
         )
+
+
+def build_production_recall_query(
+    semantic_words: list[ExtractedWord],
+    reference_time: datetime,
+    user_utterance: str | None = None,
+    window_days: int = 7,
+    enable_month_cue: bool = True,
+) -> list[ExtractedWord]:
+    """Builds a merged query payload for Production Recall containing semantic cues,
+
+    temporal auto cues (±window_days around reference_time), and temporal explicit cues
+    parsed from user_utterance.
+    """
+    cue_gen = TemporalCueGenerator()
+    binder = TemporalConceptBinding()
+
+    word_map: dict[str, float] = {}
+
+    # Add semantic words
+    for w in semantic_words:
+        if w.word:
+            word_map[w.word] = max(word_map.get(w.word, 0.0), w.weight)
+
+    # Add temporal auto cues
+    auto_cues = cue_gen.generate(reference_time, window_days=window_days)
+    for ac in auto_cues:
+        word_map[ac.key] = max(word_map.get(ac.key, 0.0), ac.weight)
+
+    # Add month cue if enabled
+    if enable_month_cue:
+        m_cue = cue_gen.generate_month_cue(reference_time)
+        word_map[m_cue.key] = max(word_map.get(m_cue.key, 0.0), m_cue.weight)
+
+    # Add temporal explicit cues from user utterance
+    if user_utterance and user_utterance.strip():
+        explicit_concepts = binder.extract(user_utterance, reference_time)
+        for ec in explicit_concepts:
+            word_map[ec.key] = max(word_map.get(ec.key, 0.0), 1.2)  # explicit date cue gets 1.2 weight
+
+    return [ExtractedWord(word, weight) for word, weight in sorted(word_map.items(), key=lambda kv: (-kv[1], kv[0]))]
