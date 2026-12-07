@@ -1906,6 +1906,7 @@ def call_openai_compatible_chat(
     temperature: float,
     max_tokens: int,
     timeout_sec: float,
+    response_format: Optional[dict[str, Any]] = None,
 ) -> str:
     url = normalize_llm_base_url(base_url) + "/chat/completions"
     payload = {
@@ -1915,6 +1916,8 @@ def call_openai_compatible_chat(
         "max_tokens": max_tokens,
         "stream": False,
     }
+    if response_format is not None:
+        payload["response_format"] = response_format
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers["Authorization"] = f"Bearer {api_key}"

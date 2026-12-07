@@ -13,6 +13,7 @@ from typing import Any, Callable
 
 from .base import ExtractedWord, clamp, dedupe_extracted_words, normalize_word, parse_json_object
 from .fallback import fallback_extract_words
+from .schema import EXPERIENCE_EXTRACTION_RESPONSE_FORMAT
 from trace_recall.experience_units import (
     MAX_EXPERIENCE_UNITS_PER_SOURCE,
     ExperienceExtractionResult,
@@ -203,18 +204,33 @@ Schema:
             },
             ensure_ascii=False,
         )
-        content = self.chat_client(
-            base_url=self.base_url,
-            api_key=self.api_key,
-            model=self.model,
-            messages=[
-                {"role": "system", "content": system},
-                {"role": "user", "content": user_message},
-            ],
-            temperature=0.0,
-            max_tokens=1200,
-            timeout_sec=self.timeout_sec,
-        )
+        try:
+            content = self.chat_client(
+                base_url=self.base_url,
+                api_key=self.api_key,
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user_message},
+                ],
+                temperature=0.0,
+                max_tokens=1200,
+                timeout_sec=self.timeout_sec,
+                response_format=EXPERIENCE_EXTRACTION_RESPONSE_FORMAT,
+            )
+        except TypeError:
+            content = self.chat_client(
+                base_url=self.base_url,
+                api_key=self.api_key,
+                model=self.model,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user_message},
+                ],
+                temperature=0.0,
+                max_tokens=1200,
+                timeout_sec=self.timeout_sec,
+            )
         return self._parse_experience_response(text, content)
 
     def _parse_experience_response(
