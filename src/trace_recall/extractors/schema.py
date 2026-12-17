@@ -40,6 +40,23 @@ EXPERIENCE_EXTRACTION_JSON_SCHEMA: dict[str, Any] = {
                 },
                 "required": ["text", "subjects", "words"]
             }
+        },
+        "fact_candidates": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "subject_owner": {
+                        "type": "string",
+                        "enum": ["USER", "SELF", "SHARED", "THIRD_PARTY", "UNKNOWN"]
+                    },
+                    "attribute": {"type": "string"},
+                    "fact_text": {"type": "string"},
+                    "evidence": {"type": "string"},
+                    "confidence": {"type": "number"}
+                },
+                "required": ["subject_owner", "attribute", "fact_text", "evidence", "confidence"]
+            }
         }
     },
     "required": ["experiences"]

@@ -21,6 +21,7 @@ from trace_recall.experience_units import (
     ExtractedExperience,
     SubjectBinding,
     SubjectOwner,
+    FactCandidate,
 )
 
 ChatClient = Callable[..., str]
@@ -72,12 +73,11 @@ class LLMTraceExtractor:
         participants: ParticipantContext | None = None,
         assistant_name: str | None = None,
     ) -> ExperienceExtractionResult:
-        """Shadow-extract independently recallable experience units.
+        """Shadow-extract independently recallable experience units and fact candidates.
 
         This method does not participate in the production save/recall path.
         It performs one LLM call that jointly decides experience boundaries,
-        subject bindings, and trace words.  Failure returns one UNKNOWN unit
-        with the official word fallback, preserving the original utterance.
+        subject bindings, trace words, and fact candidates.
         """
         created_by = (created_by or "").strip().lower()
         if participants is None:
@@ -114,6 +114,7 @@ class LLMTraceExtractor:
                         llm_succeeded=True,
                         fallback_used=False,
                         experience_count=len(result.experiences),
+                        fact_candidate_count=len(result.fact_candidates),
                     )
                     return result
                 except Exception as exc:
@@ -127,6 +128,7 @@ class LLMTraceExtractor:
                     )
             result = self._fallback_experience_result(text)
             metadata["experience_count"] = len(result.experiences)
+            metadata["fact_candidate_count"] = len(result.fact_candidates)
             return result
         finally:
             metadata["elapsed_ms"] = (time.perf_counter() - started) * 1000.0
@@ -144,7 +146,7 @@ class LLMTraceExtractor:
 
         self_name = participants.self_display_name or "unknown"
         user_name = participants.user_display_name or "unknown"
-        system = f"""You extract independently recallable experience units from one utterance.
+        system = f"""You extract independently recallable experience units and persistent fact candidates from one utterance.
 Return strict JSON only. Preserve the input language and verbatim meaning.
 
 Known conversation participants:
@@ -183,8 +185,34 @@ Evidence must be a verbatim span from that unit, not a generated explanation.
 
 Extract short trace words useful for reconnecting each unit later. Preserve proper nouns. Do not translate. Weight range is 0.1 to 2.0.
 
+Additionally, extract persistent Current Fact candidates from the utterance if present.
+- A fact candidate represents a lasting attribute, preference, identity, or state (e.g. preferred drink, hobby, name, dislike) rather than a transient event.
+- subject_owner: USER, SELF, SHARED, THIRD_PARTY, or UNKNOWN (do not guess UNKNOWN).
+- attribute: a normalized concept key (e.g. "preferred_drink", "hobby", "user.name").
+- fact_text: a clear statement of the fact.
+- evidence: a verbatim span from the source text.
+- confidence: float between 0.0 and 1.0.
+If no persistent facts are present, return an empty array for `fact_candidates`.
+
 Schema:
-{{"experiences":[{{"text":"verbatim or minimally trimmed unit text","subjects":[{{"owner":"USER","confidence":0.95,"evidence":"verbatim span"}}],"words":[{{"word":"...","weight":1.0}}]}}]}}
+{{
+  "experiences": [
+    {{
+      "text": "verbatim or minimally trimmed unit text",
+      "subjects": [{{"owner": "USER", "confidence": 0.95, "evidence": "verbatim span"}}],
+      "words": [{{"word": "...", "weight": 1.0}}]
+    }}
+  ],
+  "fact_candidates": [
+    {{
+      "subject_owner": "USER",
+      "attribute": "preferred_drink",
+      "fact_text": "最近は紅茶を好む傾向がある",
+      "evidence": "紅茶の方が好きになってきた",
+      "confidence": 0.9
+    }}
+  ]
+}}
 """
         compact_context: list[dict[str, str]] = []
         for item in (context or [])[-2:]:
@@ -296,7 +324,37 @@ Schema:
                 raise ValueError("experience contains no valid words")
             experiences.append(ExtractedExperience(unit_text, subjects, words))
 
-        return ExperienceExtractionResult(source_text, experiences)
+        fact_candidates: list[FactCandidate] = []
+        facts_raw = data.get("fact_candidates")
+        if isinstance(facts_raw, list):
+            for f_row in facts_raw:
+                if not isinstance(f_row, dict):
+                    continue
+                try:
+                    f_owner = SubjectOwner(str(f_row.get("subject_owner", "UNKNOWN")).upper())
+                except ValueError:
+                    f_owner = SubjectOwner.UNKNOWN
+                attr = str(f_row.get("attribute", "")).strip()
+                f_text = str(f_row.get("fact_text", "")).strip()
+                f_ev = str(f_row.get("evidence", "")).strip()
+                try:
+                    f_conf = float(f_row.get("confidence", 0.8))
+                except (TypeError, ValueError):
+                    f_conf = 0.8
+                if attr and f_text:
+                    if f_ev and f_ev not in source_text and f_ev not in f_text:
+                        f_ev = f_text[:10]
+                    elif not f_ev:
+                        f_ev = f_text[:10]
+                    fact_candidates.append(FactCandidate(
+                        subject_owner=f_owner,
+                        attribute=attr,
+                        fact_text=f_text,
+                        evidence=f_ev,
+                        confidence=clamp(f_conf, 0.0, 1.0),
+                    ))
+
+        return ExperienceExtractionResult(source_text, experiences, fact_candidates)
 
     def _fallback_experience_result(self, text: str) -> ExperienceExtractionResult:
         words = fallback_extract_words(text)
@@ -311,6 +369,7 @@ Schema:
                     words=words,
                 )
             ],
+            fact_candidates=[],
         )
 
     def _extract_with_llm(self, text: str) -> list[ExtractedWord]:
@@ -431,7 +490,7 @@ Schema:
                 continue
             word = normalize_word(str(item.get("word", "")))
             if not word:
-                removed_items.append(item)
+                removed_items.append(item, file=sys.stderr)
                 continue
             try:
                 weight = float(item.get("weight", 1.0))

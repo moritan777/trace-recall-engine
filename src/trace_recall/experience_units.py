@@ -1,4 +1,4 @@
-"""First-class contracts for experience-unit extraction and subject binding.
+"""First-class contracts for experience-unit extraction, subject binding, and fact candidates.
 
 This module is intentionally model-only.  It does not alter the production
 extractor, storage, activation, gate, or working-memory paths.
@@ -45,6 +45,14 @@ class SubjectOwner(str, Enum):
     UNKNOWN = "UNKNOWN"
 
 
+class FactStatus(str, Enum):
+    """Lifecycle status of a Current Fact."""
+
+    ACTIVE = "ACTIVE"
+    SUPERSEDED = "SUPERSEDED"
+    UNCERTAIN = "UNCERTAIN"
+
+
 @dataclass(frozen=True)
 class SubjectBinding:
     """A subject classification grounded in verbatim source evidence."""
@@ -58,6 +66,27 @@ class SubjectBinding:
             raise ValueError("subject confidence must be between 0.0 and 1.0")
         if self.evidence is not None and not self.evidence.strip():
             raise ValueError("subject evidence must be non-blank when provided")
+
+
+@dataclass(frozen=True)
+class FactCandidate:
+    """Extracted fact candidate extracted simultaneously with experiences."""
+
+    subject_owner: SubjectOwner
+    attribute: str
+    fact_text: str
+    evidence: str
+    confidence: float
+
+    def __post_init__(self) -> None:
+        if not self.attribute.strip():
+            raise ValueError("fact attribute must not be blank")
+        if not self.fact_text.strip():
+            raise ValueError("fact text must not be blank")
+        if not self.evidence.strip():
+            raise ValueError("fact evidence must not be blank")
+        if not 0.0 <= float(self.confidence) <= 1.0:
+            raise ValueError("fact confidence must be between 0.0 and 1.0")
 
 
 @dataclass
@@ -79,10 +108,11 @@ class ExtractedExperience:
 
 @dataclass
 class ExperienceExtractionResult:
-    """Result of decomposing one source event into one to four experiences."""
+    """Result of decomposing one source event into experiences and optional fact candidates."""
 
     source_text: str
     experiences: list[ExtractedExperience] = field(default_factory=list)
+    fact_candidates: list[FactCandidate] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.source_text.strip():
