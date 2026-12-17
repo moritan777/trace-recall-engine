@@ -1,0 +1,1062 @@
+{
+  "raw": {
+    "words": [
+      {
+        "word_id": "word_53941f935512",
+        "word": "休日",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "word_6eee168a681f",
+        "word": "静か",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "word_cb6e74a56b5a",
+        "word": "カフェ",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "word_d6ff2411d146",
+        "word": "読書",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "word_d9eb71622172",
+        "word": "好き",
+        "strength": 1.2000000000000002,
+        "weight": 1.0,
+        "seen_count": 3,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 1,
+        "last_seen_turn": 5
+      },
+      {
+        "word_id": "word_b13274702eb4",
+        "word": "雨の日",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "word_e5fc8ef0cd0c",
+        "word": "家",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "word_e4a8ce0e4a92",
+        "word": "漫画",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "word_1f2b9994ee79",
+        "word": "読む",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "word_af4fd3b43d77",
+        "word": "のりこ",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "word_2035c0277ba4",
+        "word": "一緒",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "word_a4e094e6b5b4",
+        "word": "海",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "word_a45ec6635795",
+        "word": "見に行く",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "word_5cda2349e151",
+        "word": "公園",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "word_25d8bbdb963b",
+        "word": "黄色",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "word_1dbbdb14a36f",
+        "word": "花",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "word_f8b7bb53fad0",
+        "word": "見つける",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "word_1e4e5adc4a51",
+        "word": "DATE:2026-03-30",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "word_631c59645a4d",
+        "word": "友人",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 5,
+        "last_seen_turn": 5
+      },
+      {
+        "word_id": "word_70ea312b6b1c",
+        "word": "田中さん",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 5,
+        "last_seen_turn": 5
+      },
+      {
+        "word_id": "word_68826860954e",
+        "word": "ジャズ",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "first_seen_turn": 5,
+        "last_seen_turn": 5
+      }
+    ],
+    "threads": [
+      {
+        "thread_id": "thread_31f49bf140b7",
+        "date": "2026-12-17",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "strength": 1.0,
+        "created_at": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 1,
+        "last_seen_turn": 1,
+        "source_event_id": "event_e3d9878de34046aa"
+      },
+      {
+        "thread_id": "thread_867738a61eeb",
+        "date": "2026-12-17",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "strength": 1.0,
+        "created_at": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "seen_count": 1,
+        "created_by": "assistant",
+        "created_turn": 2,
+        "last_seen_turn": 2,
+        "source_event_id": "event_c53de9c2b04444e9"
+      },
+      {
+        "thread_id": "thread_55f1e14f132b",
+        "date": "2026-12-17",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "strength": 1.0,
+        "created_at": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 3,
+        "last_seen_turn": 3,
+        "source_event_id": "event_d0d35fad464247d3"
+      },
+      {
+        "thread_id": "thread_a8c2691bd5a8",
+        "date": "2026-12-17",
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "strength": 1.0,
+        "created_at": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 4,
+        "last_seen_turn": 4,
+        "source_event_id": "event_c79c2289c8c54aae"
+      },
+      {
+        "thread_id": "thread_d40feabef2d3",
+        "date": "2026-12-17",
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "strength": 1.0,
+        "created_at": "2026-12-17T05:52:06+00:00",
+        "last_seen": "2026-12-17T05:52:06+00:00",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 5,
+        "last_seen_turn": 5,
+        "source_event_id": "event_2e7c2d65a7f34197"
+      }
+    ],
+    "word_threads": [
+      {
+        "word_id": "word_53941f935512",
+        "thread_id": "thread_31f49bf140b7",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_6eee168a681f",
+        "thread_id": "thread_31f49bf140b7",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_cb6e74a56b5a",
+        "thread_id": "thread_31f49bf140b7",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_d6ff2411d146",
+        "thread_id": "thread_31f49bf140b7",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_d9eb71622172",
+        "thread_id": "thread_31f49bf140b7",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_b13274702eb4",
+        "thread_id": "thread_867738a61eeb",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_e5fc8ef0cd0c",
+        "thread_id": "thread_867738a61eeb",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_e4a8ce0e4a92",
+        "thread_id": "thread_867738a61eeb",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_1f2b9994ee79",
+        "thread_id": "thread_867738a61eeb",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_d9eb71622172",
+        "thread_id": "thread_867738a61eeb",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_af4fd3b43d77",
+        "thread_id": "thread_55f1e14f132b",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_2035c0277ba4",
+        "thread_id": "thread_55f1e14f132b",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_a4e094e6b5b4",
+        "thread_id": "thread_55f1e14f132b",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_a45ec6635795",
+        "thread_id": "thread_55f1e14f132b",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_5cda2349e151",
+        "thread_id": "thread_a8c2691bd5a8",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_25d8bbdb963b",
+        "thread_id": "thread_a8c2691bd5a8",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_1dbbdb14a36f",
+        "thread_id": "thread_a8c2691bd5a8",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_f8b7bb53fad0",
+        "thread_id": "thread_a8c2691bd5a8",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_1e4e5adc4a51",
+        "thread_id": "thread_a8c2691bd5a8",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_631c59645a4d",
+        "thread_id": "thread_d40feabef2d3",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_70ea312b6b1c",
+        "thread_id": "thread_d40feabef2d3",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_68826860954e",
+        "thread_id": "thread_d40feabef2d3",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      },
+      {
+        "word_id": "word_d9eb71622172",
+        "thread_id": "thread_d40feabef2d3",
+        "weight_in_thread": 1.0,
+        "added_at": "2026-12-17T05:52:06+00:00"
+      }
+    ],
+    "conversation_state": [
+      {
+        "id": 1,
+        "current_turn": 5
+      }
+    ],
+    "conversation_exposures": [],
+    "source_events": [
+      {
+        "source_event_id": "event_e3d9878de34046aa",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "created_by": "user",
+        "turn_no": 1,
+        "created_at": "2026-12-17T05:52:06.546879+00:00"
+      },
+      {
+        "source_event_id": "event_c53de9c2b04444e9",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "created_by": "assistant",
+        "turn_no": 2,
+        "created_at": "2026-12-17T05:52:06.571406+00:00"
+      },
+      {
+        "source_event_id": "event_d0d35fad464247d3",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "created_by": "user",
+        "turn_no": 3,
+        "created_at": "2026-12-17T05:52:06.592922+00:00"
+      },
+      {
+        "source_event_id": "event_c79c2289c8c54aae",
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "created_by": "user",
+        "turn_no": 4,
+        "created_at": "2026-12-17T05:52:06.615974+00:00"
+      },
+      {
+        "source_event_id": "event_2e7c2d65a7f34197",
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "created_by": "user",
+        "turn_no": 5,
+        "created_at": "2026-12-17T05:52:06.638511+00:00"
+      }
+    ],
+    "thread_subject_bindings": [
+      {
+        "thread_id": "thread_31f49bf140b7",
+        "owner": "USER",
+        "confidence": 1.0,
+        "evidence": "私は...好きです",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "thread_867738a61eeb",
+        "owner": "SELF",
+        "confidence": 1.0,
+        "evidence": "私は...好きです",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "thread_55f1e14f132b",
+        "owner": "SHARED",
+        "confidence": 1.0,
+        "evidence": "のりこと一緒に",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "thread_a8c2691bd5a8",
+        "owner": "USER",
+        "confidence": 1.0,
+        "evidence": "私が見つけました",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "thread_d40feabef2d3",
+        "owner": "THIRD_PARTY",
+        "confidence": 1.0,
+        "evidence": "友人の田中さん",
+        "extractor_version": 1
+      }
+    ],
+    "current_facts": [],
+    "embedding_cache": []
+  },
+  "normalized": {
+    "words": [
+      {
+        "word_id": "NORM_WORD_011",
+        "word": "休日",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "NORM_WORD_012",
+        "word": "静か",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "NORM_WORD_013",
+        "word": "カフェ",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "NORM_WORD_014",
+        "word": "読書",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 1,
+        "last_seen_turn": 1
+      },
+      {
+        "word_id": "NORM_WORD_015",
+        "word": "好き",
+        "strength": 1.2000000000000002,
+        "weight": 1.0,
+        "seen_count": 3,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 1,
+        "last_seen_turn": 5
+      },
+      {
+        "word_id": "NORM_WORD_016",
+        "word": "雨の日",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "NORM_WORD_017",
+        "word": "家",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "NORM_WORD_018",
+        "word": "漫画",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "NORM_WORD_019",
+        "word": "読む",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 2,
+        "last_seen_turn": 2
+      },
+      {
+        "word_id": "NORM_WORD_020",
+        "word": "のりこ",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "NORM_WORD_021",
+        "word": "一緒",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "NORM_WORD_022",
+        "word": "海",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "NORM_WORD_023",
+        "word": "見に行く",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 3,
+        "last_seen_turn": 3
+      },
+      {
+        "word_id": "NORM_WORD_024",
+        "word": "公園",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "NORM_WORD_025",
+        "word": "黄色",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "NORM_WORD_026",
+        "word": "花",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "NORM_WORD_027",
+        "word": "見つける",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "NORM_WORD_028",
+        "word": "DATE:2026-03-30",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 4,
+        "last_seen_turn": 4
+      },
+      {
+        "word_id": "NORM_WORD_029",
+        "word": "友人",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 5,
+        "last_seen_turn": 5
+      },
+      {
+        "word_id": "NORM_WORD_030",
+        "word": "田中さん",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 5,
+        "last_seen_turn": 5
+      },
+      {
+        "word_id": "NORM_WORD_031",
+        "word": "ジャズ",
+        "strength": 1.0,
+        "weight": 1.0,
+        "seen_count": 1,
+        "first_seen": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "first_seen_turn": 5,
+        "last_seen_turn": 5
+      }
+    ],
+    "threads": [
+      {
+        "thread_id": "NORM_THREAD_001",
+        "date": "2026-12-17",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "strength": 1.0,
+        "created_at": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 1,
+        "last_seen_turn": 1,
+        "source_event_id": "NORM_EVENT_002"
+      },
+      {
+        "thread_id": "NORM_THREAD_003",
+        "date": "2026-12-17",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "strength": 1.0,
+        "created_at": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "seen_count": 1,
+        "created_by": "assistant",
+        "created_turn": 2,
+        "last_seen_turn": 2,
+        "source_event_id": "NORM_EVENT_004"
+      },
+      {
+        "thread_id": "NORM_THREAD_005",
+        "date": "2026-12-17",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "strength": 1.0,
+        "created_at": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 3,
+        "last_seen_turn": 3,
+        "source_event_id": "NORM_EVENT_006"
+      },
+      {
+        "thread_id": "NORM_THREAD_007",
+        "date": "2026-12-17",
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "strength": 1.0,
+        "created_at": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 4,
+        "last_seen_turn": 4,
+        "source_event_id": "NORM_EVENT_008"
+      },
+      {
+        "thread_id": "NORM_THREAD_009",
+        "date": "2026-12-17",
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "strength": 1.0,
+        "created_at": "<TIMESTAMP>",
+        "last_seen": "<TIMESTAMP>",
+        "seen_count": 1,
+        "created_by": "user",
+        "created_turn": 5,
+        "last_seen_turn": 5,
+        "source_event_id": "NORM_EVENT_010"
+      }
+    ],
+    "word_threads": [
+      {
+        "word_id": "NORM_WORD_011",
+        "thread_id": "NORM_THREAD_001",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_012",
+        "thread_id": "NORM_THREAD_001",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_013",
+        "thread_id": "NORM_THREAD_001",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_014",
+        "thread_id": "NORM_THREAD_001",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_015",
+        "thread_id": "NORM_THREAD_001",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_016",
+        "thread_id": "NORM_THREAD_003",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_017",
+        "thread_id": "NORM_THREAD_003",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_018",
+        "thread_id": "NORM_THREAD_003",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_019",
+        "thread_id": "NORM_THREAD_003",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_015",
+        "thread_id": "NORM_THREAD_003",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_020",
+        "thread_id": "NORM_THREAD_005",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_021",
+        "thread_id": "NORM_THREAD_005",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_022",
+        "thread_id": "NORM_THREAD_005",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_023",
+        "thread_id": "NORM_THREAD_005",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_024",
+        "thread_id": "NORM_THREAD_007",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_025",
+        "thread_id": "NORM_THREAD_007",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_026",
+        "thread_id": "NORM_THREAD_007",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_027",
+        "thread_id": "NORM_THREAD_007",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_028",
+        "thread_id": "NORM_THREAD_007",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_029",
+        "thread_id": "NORM_THREAD_009",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_030",
+        "thread_id": "NORM_THREAD_009",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_031",
+        "thread_id": "NORM_THREAD_009",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      },
+      {
+        "word_id": "NORM_WORD_015",
+        "thread_id": "NORM_THREAD_009",
+        "weight_in_thread": 1.0,
+        "added_at": "<TIMESTAMP>"
+      }
+    ],
+    "conversation_state": [
+      {
+        "id": 1,
+        "current_turn": 5
+      }
+    ],
+    "conversation_exposures": [],
+    "source_events": [
+      {
+        "source_event_id": "NORM_EVENT_002",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "created_by": "user",
+        "turn_no": 1,
+        "created_at": "<TIMESTAMP>"
+      },
+      {
+        "source_event_id": "NORM_EVENT_004",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "created_by": "assistant",
+        "turn_no": 2,
+        "created_at": "<TIMESTAMP>"
+      },
+      {
+        "source_event_id": "NORM_EVENT_006",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "created_by": "user",
+        "turn_no": 3,
+        "created_at": "<TIMESTAMP>"
+      },
+      {
+        "source_event_id": "NORM_EVENT_008",
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "created_by": "user",
+        "turn_no": 4,
+        "created_at": "<TIMESTAMP>"
+      },
+      {
+        "source_event_id": "NORM_EVENT_010",
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "created_by": "user",
+        "turn_no": 5,
+        "created_at": "<TIMESTAMP>"
+      }
+    ],
+    "thread_subject_bindings": [
+      {
+        "thread_id": "NORM_THREAD_001",
+        "owner": "USER",
+        "confidence": 1.0,
+        "evidence": "私は...好きです",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "NORM_THREAD_003",
+        "owner": "SELF",
+        "confidence": 1.0,
+        "evidence": "私は...好きです",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "NORM_THREAD_005",
+        "owner": "SHARED",
+        "confidence": 1.0,
+        "evidence": "のりこと一緒に",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "NORM_THREAD_007",
+        "owner": "USER",
+        "confidence": 1.0,
+        "evidence": "私が見つけました",
+        "extractor_version": 1
+      },
+      {
+        "thread_id": "NORM_THREAD_009",
+        "owner": "THIRD_PARTY",
+        "confidence": 1.0,
+        "evidence": "友人の田中さん",
+        "extractor_version": 1
+      }
+    ],
+    "current_facts": [],
+    "embedding_cache": []
+  }
+}

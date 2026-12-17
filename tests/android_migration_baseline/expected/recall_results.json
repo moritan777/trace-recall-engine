@@ -1,0 +1,260 @@
+[
+  {
+    "id": "Q01",
+    "query_text": "休日はどんな場所で本を読むのが好き？",
+    "retrieval_mode": "legacy",
+    "candidates_count": 4,
+    "candidates": [
+      {
+        "representative_thread_id": "thread_31f49bf140b7",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "score": 1.3047100000000005,
+        "group_score": 1.3047100000000005,
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ],
+        "member_thread_ids": [
+          "thread_31f49bf140b7"
+        ],
+        "dominant_created_by": "user"
+      },
+      {
+        "representative_thread_id": "thread_867738a61eeb",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 1.2916600000000003,
+        "group_score": 1.2916600000000003,
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ],
+        "member_thread_ids": [
+          "thread_867738a61eeb"
+        ],
+        "dominant_created_by": "assistant"
+      },
+      {
+        "representative_thread_id": "thread_d40feabef2d3",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "score": 0.49080000000000007,
+        "group_score": 0.49080000000000007,
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ],
+        "member_thread_ids": [
+          "thread_d40feabef2d3"
+        ],
+        "dominant_created_by": "user"
+      },
+      {
+        "representative_thread_id": "thread_a8c2691bd5a8",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.3502,
+        "group_score": 0.3502,
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ],
+        "member_thread_ids": [
+          "thread_a8c2691bd5a8"
+        ],
+        "dominant_created_by": "user"
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "query_text": "のりこは雨の日に何をして過ごす？",
+    "retrieval_mode": "legacy",
+    "candidates_count": 2,
+    "candidates": [
+      {
+        "representative_thread_id": "thread_867738a61eeb",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 0.4126,
+        "group_score": 0.4126,
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ],
+        "member_thread_ids": [
+          "thread_867738a61eeb"
+        ],
+        "dominant_created_by": "assistant"
+      },
+      {
+        "representative_thread_id": "thread_a8c2691bd5a8",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.3502,
+        "group_score": 0.3502,
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ],
+        "member_thread_ids": [
+          "thread_a8c2691bd5a8"
+        ],
+        "dominant_created_by": "user"
+      }
+    ]
+  },
+  {
+    "id": "Q03",
+    "query_text": "二人で海に行く話を覚えてる？",
+    "retrieval_mode": "legacy",
+    "candidates_count": 2,
+    "candidates": [
+      {
+        "representative_thread_id": "thread_55f1e14f132b",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "score": 0.734,
+        "group_score": 0.734,
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ],
+        "member_thread_ids": [
+          "thread_55f1e14f132b"
+        ],
+        "dominant_created_by": "user"
+      },
+      {
+        "representative_thread_id": "thread_a8c2691bd5a8",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.3502,
+        "group_score": 0.3502,
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ],
+        "member_thread_ids": [
+          "thread_a8c2691bd5a8"
+        ],
+        "dominant_created_by": "user"
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "query_text": "昨日見つけた花のことを覚えてる？",
+    "retrieval_mode": "legacy",
+    "candidates_count": 1,
+    "candidates": [
+      {
+        "representative_thread_id": "thread_a8c2691bd5a8",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 1.2916600000000003,
+        "group_score": 1.2916600000000003,
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ],
+        "member_thread_ids": [
+          "thread_a8c2691bd5a8"
+        ],
+        "dominant_created_by": "user"
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "query_text": "田中さんの好きな音楽は？",
+    "retrieval_mode": "legacy",
+    "candidates_count": 4,
+    "candidates": [
+      {
+        "representative_thread_id": "thread_d40feabef2d3",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "score": 1.2864400000000002,
+        "group_score": 1.2864400000000002,
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ],
+        "member_thread_ids": [
+          "thread_d40feabef2d3"
+        ],
+        "dominant_created_by": "user"
+      },
+      {
+        "representative_thread_id": "thread_31f49bf140b7",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "score": 0.49440000000000006,
+        "group_score": 0.49440000000000006,
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ],
+        "member_thread_ids": [
+          "thread_31f49bf140b7"
+        ],
+        "dominant_created_by": "user"
+      },
+      {
+        "representative_thread_id": "thread_867738a61eeb",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 0.49440000000000006,
+        "group_score": 0.49440000000000006,
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ],
+        "member_thread_ids": [
+          "thread_867738a61eeb"
+        ],
+        "dominant_created_by": "assistant"
+      },
+      {
+        "representative_thread_id": "thread_a8c2691bd5a8",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.3502,
+        "group_score": 0.3502,
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ],
+        "member_thread_ids": [
+          "thread_a8c2691bd5a8"
+        ],
+        "dominant_created_by": "user"
+      }
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+[
+  {
+    "id": "E01",
+    "source_event_id": "event_e3d9878de34046aa",
+    "turn_no": 1,
+    "created_by": "user",
+    "threads_count": 1,
+    "threads": [
+      {
+        "thread_id": "thread_31f49bf140b7",
+        "source_event_id": "event_e3d9878de34046aa",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "turn_no": 1
+      }
+    ]
+  },
+  {
+    "id": "E02",
+    "source_event_id": "event_c53de9c2b04444e9",
+    "turn_no": 2,
+    "created_by": "assistant",
+    "threads_count": 1,
+    "threads": [
+      {
+        "thread_id": "thread_867738a61eeb",
+        "source_event_id": "event_c53de9c2b04444e9",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "turn_no": 2
+      }
+    ]
+  },
+  {
+    "id": "E03",
+    "source_event_id": "event_d0d35fad464247d3",
+    "turn_no": 3,
+    "created_by": "user",
+    "threads_count": 1,
+    "threads": [
+      {
+        "thread_id": "thread_55f1e14f132b",
+        "source_event_id": "event_d0d35fad464247d3",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "turn_no": 3
+      }
+    ]
+  },
+  {
+    "id": "E04",
+    "source_event_id": "event_c79c2289c8c54aae",
+    "turn_no": 4,
+    "created_by": "user",
+    "threads_count": 1,
+    "threads": [
+      {
+        "thread_id": "thread_a8c2691bd5a8",
+        "source_event_id": "event_c79c2289c8c54aae",
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "turn_no": 4
+      }
+    ]
+  },
+  {
+    "id": "E05",
+    "source_event_id": "event_2e7c2d65a7f34197",
+    "turn_no": 5,
+    "created_by": "user",
+    "threads_count": 1,
+    "threads": [
+      {
+        "thread_id": "thread_d40feabef2d3",
+        "source_event_id": "event_2e7c2d65a7f34197",
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "turn_no": 5
+      }
+    ]
+  }
+]

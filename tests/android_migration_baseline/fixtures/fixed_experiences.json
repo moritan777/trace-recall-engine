@@ -1,0 +1,185 @@
+[
+  {
+    "id": "E01",
+    "speaker": "user",
+    "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+    "experiences": [
+      {
+        "text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "subjects": [
+          {
+            "owner": "USER",
+            "confidence": 1.0,
+            "evidence": "私は...好きです"
+          }
+        ],
+        "words": [
+          {
+            "word": "休日",
+            "weight": 1.0
+          },
+          {
+            "word": "静か",
+            "weight": 1.0
+          },
+          {
+            "word": "カフェ",
+            "weight": 1.0
+          },
+          {
+            "word": "読書",
+            "weight": 1.0
+          },
+          {
+            "word": "好き",
+            "weight": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E02",
+    "speaker": "assistant",
+    "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+    "experiences": [
+      {
+        "text": "私は雨の日に家で漫画を読むのが好きです。",
+        "subjects": [
+          {
+            "owner": "SELF",
+            "confidence": 1.0,
+            "evidence": "私は...好きです"
+          }
+        ],
+        "words": [
+          {
+            "word": "雨の日",
+            "weight": 1.0
+          },
+          {
+            "word": "家",
+            "weight": 1.0
+          },
+          {
+            "word": "漫画",
+            "weight": 1.0
+          },
+          {
+            "word": "読む",
+            "weight": 1.0
+          },
+          {
+            "word": "好き",
+            "weight": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E03",
+    "speaker": "user",
+    "source_text": "今度、のりこと一緒に海を見に行こう。",
+    "experiences": [
+      {
+        "text": "今度、のりこと一緒に海を見に行こう。",
+        "subjects": [
+          {
+            "owner": "SHARED",
+            "confidence": 1.0,
+            "evidence": "のりこと一緒に"
+          }
+        ],
+        "words": [
+          {
+            "word": "のりこ",
+            "weight": 1.0
+          },
+          {
+            "word": "一緒",
+            "weight": 1.0
+          },
+          {
+            "word": "海",
+            "weight": 1.0
+          },
+          {
+            "word": "見に行く",
+            "weight": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E04",
+    "speaker": "user",
+    "source_text": "昨日、公園で黄色い花を見つけました。",
+    "experiences": [
+      {
+        "text": "昨日、公園で黄色い花を見つけました。",
+        "subjects": [
+          {
+            "owner": "USER",
+            "confidence": 1.0,
+            "evidence": "私が見つけました"
+          }
+        ],
+        "words": [
+          {
+            "word": "公園",
+            "weight": 1.0
+          },
+          {
+            "word": "黄色",
+            "weight": 1.0
+          },
+          {
+            "word": "花",
+            "weight": 1.0
+          },
+          {
+            "word": "見つける",
+            "weight": 1.0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "E05",
+    "speaker": "user",
+    "source_text": "友人の田中さんはジャズが好きです。",
+    "experiences": [
+      {
+        "text": "友人の田中さんはジャズが好きです。",
+        "subjects": [
+          {
+            "owner": "THIRD_PARTY",
+            "confidence": 1.0,
+            "evidence": "友人の田中さん"
+          }
+        ],
+        "words": [
+          {
+            "word": "友人",
+            "weight": 1.0
+          },
+          {
+            "word": "田中さん",
+            "weight": 1.0
+          },
+          {
+            "word": "ジャズ",
+            "weight": 1.0
+          },
+          {
+            "word": "好き",
+            "weight": 1.0
+          }
+        ]
+      }
+    ]
+  }
+]

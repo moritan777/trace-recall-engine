@@ -1,0 +1,131 @@
+[
+  {
+    "id": "Q01",
+    "query_text": "休日はどんな場所で本を読むのが好き？",
+    "words": [
+      {
+        "word": "休日",
+        "weight": 1.0
+      },
+      {
+        "word": "本",
+        "weight": 1.0
+      },
+      {
+        "word": "読む",
+        "weight": 1.0
+      },
+      {
+        "word": "好き",
+        "weight": 1.0
+      }
+    ],
+    "subjects": [
+      {
+        "owner": "USER",
+        "confidence": 1.0,
+        "evidence": "ユーザーの好み"
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "query_text": "のりこは雨の日に何をして過ごす？",
+    "words": [
+      {
+        "word": "雨の日",
+        "weight": 1.0
+      },
+      {
+        "word": "何",
+        "weight": 1.0
+      },
+      {
+        "word": "過ごす",
+        "weight": 1.0
+      }
+    ],
+    "subjects": [
+      {
+        "owner": "SELF",
+        "confidence": 1.0,
+        "evidence": "のりこの行動"
+      }
+    ]
+  },
+  {
+    "id": "Q03",
+    "query_text": "二人で海に行く話を覚えてる？",
+    "words": [
+      {
+        "word": "海",
+        "weight": 1.0
+      },
+      {
+        "word": "行く",
+        "weight": 1.0
+      },
+      {
+        "word": "話",
+        "weight": 1.0
+      },
+      {
+        "word": "覚える",
+        "weight": 1.0
+      }
+    ],
+    "subjects": [
+      {
+        "owner": "SHARED",
+        "confidence": 1.0,
+        "evidence": "二人の約束"
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "query_text": "昨日見つけた花のことを覚えてる？",
+    "words": [
+      {
+        "word": "花",
+        "weight": 1.0
+      },
+      {
+        "word": "覚える",
+        "weight": 1.0
+      }
+    ],
+    "subjects": [
+      {
+        "owner": "USER",
+        "confidence": 1.0,
+        "evidence": "見つけた花"
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "query_text": "田中さんの好きな音楽は？",
+    "words": [
+      {
+        "word": "田中さん",
+        "weight": 1.0
+      },
+      {
+        "word": "好き",
+        "weight": 1.0
+      },
+      {
+        "word": "音楽",
+        "weight": 1.0
+      }
+    ],
+    "subjects": [
+      {
+        "owner": "THIRD_PARTY",
+        "confidence": 1.0,
+        "evidence": "田中さんの好み"
+      }
+    ]
+  }
+]

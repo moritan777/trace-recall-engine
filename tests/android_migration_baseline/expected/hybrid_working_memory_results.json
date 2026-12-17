@@ -1,0 +1,452 @@
+[
+  {
+    "query_id": "Q01",
+    "query_text": "休日はどんな場所で本を読むのが好き？",
+    "rendered_text": "[Memory context]\nQuestion subject: USER\nUse the subject attached to each recalled experience to avoid mixing USER and SELF.\nThe recorded speaker is the utterance author and is not the same as the content subject.\nUNKNOWN means the content owner was not established; do not infer it from recorded speaker alone.\nRecalled experiences:\n- subject: SELF\n  recorded speaker: assistant\n  related utterance: 私は雨の日に家で漫画を読むのが好きです。\n- subject: USER\n  recorded speaker: user\n  related utterance: 私は休日に静かなカフェで読書をするのが好きです。\n- subject: THIRD_PARTY\n  recorded speaker: user\n  related utterance: 友人の田中さんはジャズが好きです。\n- subject: USER\n  recorded speaker: user\n  related utterance: 昨日、公園で黄色い花を見つけました。\n- subject: SHARED\n  recorded speaker: user\n  related utterance: 今度、のりこと一緒に海を見に行こう。",
+    "recalled_experiences": [
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 0.03252247488101534,
+        "recorded_speaker": "assistant",
+        "subjects": [
+          "SELF"
+        ],
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "score": 0.03252247488101534,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      },
+      {
+        "thread_id": "thread_f8f46ad5f847",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "score": 0.031746031746031744,
+        "recorded_speaker": "user",
+        "subjects": [
+          "THIRD_PARTY"
+        ],
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ]
+      },
+      {
+        "thread_id": "thread_ec46ed6fe3c1",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.015625,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ]
+      },
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "score": 0.015384615384615385,
+        "recorded_speaker": "user",
+        "subjects": [
+          "SHARED"
+        ],
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q02",
+    "query_text": "のりこは雨の日に何をして過ごす？",
+    "rendered_text": "[Memory context]\nQuestion subject: SELF\nUse the subject attached to each recalled experience to avoid mixing USER and SELF.\nThe recorded speaker is the utterance author and is not the same as the content subject.\nUNKNOWN means the content owner was not established; do not infer it from recorded speaker alone.\nRecalled experiences:\n- subject: SELF\n  recorded speaker: assistant\n  related utterance: 私は雨の日に家で漫画を読むのが好きです。\n- subject: SHARED\n  recorded speaker: user\n  related utterance: 今度、のりこと一緒に海を見に行こう。\n- subject: USER\n  recorded speaker: user\n  related utterance: 私は休日に静かなカフェで読書をするのが好きです。\n- subject: USER\n  recorded speaker: user\n  related utterance: 昨日、公園で黄色い花を見つけました。\n- subject: THIRD_PARTY\n  recorded speaker: user\n  related utterance: 友人の田中さんはジャズが好きです。",
+    "recalled_experiences": [
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 0.03278688524590164,
+        "recorded_speaker": "assistant",
+        "subjects": [
+          "SELF"
+        ],
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "score": 0.03225806451612903,
+        "recorded_speaker": "user",
+        "subjects": [
+          "SHARED"
+        ],
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "score": 0.03149801587301587,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      },
+      {
+        "thread_id": "thread_ec46ed6fe3c1",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.015873015873015872,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ]
+      },
+      {
+        "thread_id": "thread_f8f46ad5f847",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "score": 0.015384615384615385,
+        "recorded_speaker": "user",
+        "subjects": [
+          "THIRD_PARTY"
+        ],
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q03",
+    "query_text": "二人で海に行く話を覚えてる？",
+    "rendered_text": "[Memory context]\nQuestion subject: SHARED\nUse the subject attached to each recalled experience to avoid mixing USER and SELF.\nThe recorded speaker is the utterance author and is not the same as the content subject.\nUNKNOWN means the content owner was not established; do not infer it from recorded speaker alone.\nRecalled experiences:\n- subject: SHARED\n  recorded speaker: user\n  related utterance: 今度、のりこと一緒に海を見に行こう。\n- subject: USER\n  recorded speaker: user\n  related utterance: 昨日、公園で黄色い花を見つけました。\n- subject: THIRD_PARTY\n  recorded speaker: user\n  related utterance: 友人の田中さんはジャズが好きです。\n- subject: SELF\n  recorded speaker: assistant\n  related utterance: 私は雨の日に家で漫画を読むのが好きです。\n- subject: USER\n  recorded speaker: user\n  related utterance: 私は休日に静かなカフェで読書をするのが好きです。",
+    "recalled_experiences": [
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "score": 0.03278688524590164,
+        "recorded_speaker": "user",
+        "subjects": [
+          "SHARED"
+        ],
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      },
+      {
+        "thread_id": "thread_ec46ed6fe3c1",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.016129032258064516,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ]
+      },
+      {
+        "thread_id": "thread_f8f46ad5f847",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "score": 0.015873015873015872,
+        "recorded_speaker": "user",
+        "subjects": [
+          "THIRD_PARTY"
+        ],
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ]
+      },
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 0.015625,
+        "recorded_speaker": "assistant",
+        "subjects": [
+          "SELF"
+        ],
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "score": 0.015384615384615385,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q04",
+    "query_text": "昨日見つけた花のことを覚えてる？",
+    "rendered_text": "[Memory context]\nQuestion subject: USER\nUse the subject attached to each recalled experience to avoid mixing USER and SELF.\nThe recorded speaker is the utterance author and is not the same as the content subject.\nUNKNOWN means the content owner was not established; do not infer it from recorded speaker alone.\nRecalled experiences:\n- subject: USER\n  recorded speaker: user\n  related utterance: 昨日、公園で黄色い花を見つけました。\n- subject: SHARED\n  recorded speaker: user\n  related utterance: 今度、のりこと一緒に海を見に行こう。\n- subject: THIRD_PARTY\n  recorded speaker: user\n  related utterance: 友人の田中さんはジャズが好きです。\n- subject: SELF\n  recorded speaker: assistant\n  related utterance: 私は雨の日に家で漫画を読むのが好きです。\n- subject: USER\n  recorded speaker: user\n  related utterance: 私は休日に静かなカフェで読書をするのが好きです。",
+    "recalled_experiences": [
+      {
+        "thread_id": "thread_ec46ed6fe3c1",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.03278688524590164,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ]
+      },
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "score": 0.03225806451612903,
+        "recorded_speaker": "user",
+        "subjects": [
+          "SHARED"
+        ],
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      },
+      {
+        "thread_id": "thread_f8f46ad5f847",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "score": 0.015873015873015872,
+        "recorded_speaker": "user",
+        "subjects": [
+          "THIRD_PARTY"
+        ],
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ]
+      },
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 0.015625,
+        "recorded_speaker": "assistant",
+        "subjects": [
+          "SELF"
+        ],
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "score": 0.015384615384615385,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q05",
+    "query_text": "田中さんの好きな音楽は？",
+    "rendered_text": "[Memory context]\nQuestion subject: THIRD_PARTY\nUse the subject attached to each recalled experience to avoid mixing USER and SELF.\nThe recorded speaker is the utterance author and is not the same as the content subject.\nUNKNOWN means the content owner was not established; do not infer it from recorded speaker alone.\nRecalled experiences:\n- subject: THIRD_PARTY\n  recorded speaker: user\n  related utterance: 友人の田中さんはジャズが好きです。\n- subject: SELF\n  recorded speaker: assistant\n  related utterance: 私は雨の日に家で漫画を読むのが好きです。\n- subject: USER\n  recorded speaker: user\n  related utterance: 私は休日に静かなカフェで読書をするのが好きです。\n- subject: USER\n  recorded speaker: user\n  related utterance: 昨日、公園で黄色い花を見つけました。\n- subject: SHARED\n  recorded speaker: user\n  related utterance: 今度、のりこと一緒に海を見に行こう。",
+    "recalled_experiences": [
+      {
+        "thread_id": "thread_f8f46ad5f847",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "score": 0.03278688524590164,
+        "recorded_speaker": "user",
+        "subjects": [
+          "THIRD_PARTY"
+        ],
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ]
+      },
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "score": 0.031754032258064516,
+        "recorded_speaker": "assistant",
+        "subjects": [
+          "SELF"
+        ],
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "score": 0.031746031746031744,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      },
+      {
+        "thread_id": "thread_ec46ed6fe3c1",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "score": 0.016129032258064516,
+        "recorded_speaker": "user",
+        "subjects": [
+          "USER"
+        ],
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ]
+      },
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "score": 0.015384615384615385,
+        "recorded_speaker": "user",
+        "subjects": [
+          "SHARED"
+        ],
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      }
+    ]
+  }
+]

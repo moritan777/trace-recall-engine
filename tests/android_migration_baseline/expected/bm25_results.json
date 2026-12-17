@@ -1,0 +1,236 @@
+[
+  {
+    "query_id": "Q01",
+    "query_text": "休日はどんな場所で本を読むのが好き？",
+    "candidates_count": 3,
+    "candidates": [
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "score": 5.932409604398477,
+        "rank": 1,
+        "created_by": "assistant",
+        "source_event_id": "event_48769471595d4e79",
+        "retrieval_source": "BM25",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "score": 2.8999637962759865,
+        "rank": 2,
+        "created_by": "user",
+        "source_event_id": "event_e936606eef764dbd",
+        "retrieval_source": "BM25",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      },
+      {
+        "thread_id": "thread_f8f46ad5f847",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "score": 1.147608987861377,
+        "rank": 3,
+        "created_by": "user",
+        "source_event_id": "event_40f8739237ba4686",
+        "retrieval_source": "BM25",
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q02",
+    "query_text": "のりこは雨の日に何をして過ごす？",
+    "candidates_count": 3,
+    "candidates": [
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "score": 4.88615056283351,
+        "rank": 1,
+        "created_by": "assistant",
+        "source_event_id": "event_48769471595d4e79",
+        "retrieval_source": "BM25",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "score": 2.9516404401143657,
+        "rank": 2,
+        "created_by": "user",
+        "source_event_id": "event_2807fb1007404cc2",
+        "retrieval_source": "BM25",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "score": 0.760183548476491,
+        "rank": 3,
+        "created_by": "user",
+        "source_event_id": "event_e936606eef764dbd",
+        "retrieval_source": "BM25",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q03",
+    "query_text": "二人で海に行く話を覚えてる？",
+    "candidates_count": 1,
+    "candidates": [
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "score": 1.4758202200571828,
+        "rank": 1,
+        "created_by": "user",
+        "source_event_id": "event_2807fb1007404cc2",
+        "retrieval_source": "BM25",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q04",
+    "query_text": "昨日見つけた花のことを覚えてる？",
+    "candidates_count": 2,
+    "candidates": [
+      {
+        "thread_id": "thread_ec46ed6fe3c1",
+        "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+        "source_text": "昨日、公園で黄色い花を見つけました。",
+        "score": 4.4274606601715485,
+        "rank": 1,
+        "created_by": "user",
+        "source_event_id": "event_65ff3b2e789e4c22",
+        "retrieval_source": "BM25",
+        "words": [
+          "DATE:2026-03-30",
+          "公園",
+          "花",
+          "見つける",
+          "黄色"
+        ]
+      },
+      {
+        "thread_id": "thread_477b2f08e5aa",
+        "canonical_key": "のりこ|一緒|海|見に行く",
+        "source_text": "今度、のりこと一緒に海を見に行こう。",
+        "score": 1.4758202200571828,
+        "rank": 2,
+        "created_by": "user",
+        "source_event_id": "event_2807fb1007404cc2",
+        "retrieval_source": "BM25",
+        "words": [
+          "のりこ",
+          "一緒",
+          "海",
+          "見に行く"
+        ]
+      }
+    ]
+  },
+  {
+    "query_id": "Q05",
+    "query_text": "田中さんの好きな音楽は？",
+    "candidates_count": 3,
+    "candidates": [
+      {
+        "thread_id": "thread_f8f46ad5f847",
+        "canonical_key": "ジャズ|友人|好き|田中さん",
+        "source_text": "友人の田中さんはジャズが好きです。",
+        "score": 5.001265154102237,
+        "rank": 1,
+        "created_by": "user",
+        "source_event_id": "event_40f8739237ba4686",
+        "retrieval_source": "BM25",
+        "words": [
+          "ジャズ",
+          "友人",
+          "好き",
+          "田中さん"
+        ]
+      },
+      {
+        "thread_id": "thread_cee893ec866c",
+        "canonical_key": "好き|家|漫画|読む|雨の日",
+        "source_text": "私は雨の日に家で漫画を読むのが好きです。",
+        "score": 0.5231295207824831,
+        "rank": 2,
+        "created_by": "assistant",
+        "source_event_id": "event_48769471595d4e79",
+        "retrieval_source": "BM25",
+        "words": [
+          "好き",
+          "家",
+          "漫画",
+          "読む",
+          "雨の日"
+        ]
+      },
+      {
+        "thread_id": "thread_4cb1f2a6b1ec",
+        "canonical_key": "カフェ|休日|好き|読書|静か",
+        "source_text": "私は休日に静かなカフェで読書をするのが好きです。",
+        "score": 0.46801930789877383,
+        "rank": 3,
+        "created_by": "user",
+        "source_event_id": "event_e936606eef764dbd",
+        "retrieval_source": "BM25",
+        "words": [
+          "カフェ",
+          "休日",
+          "好き",
+          "読書",
+          "静か"
+        ]
+      }
+    ]
+  }
+]

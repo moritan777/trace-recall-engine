@@ -1,0 +1,106 @@
+[
+  {
+    "canonical_key": "カフェ|休日|好き|読書|静か",
+    "representative_thread_id": "thread_4cb1f2a6b1ec",
+    "occurrence_count": 2,
+    "score": 0.03252247488101534,
+    "group_score": 0.03252247488101534,
+    "member_thread_ids": [
+      "thread_4cb1f2a6b1ec",
+      "thread_a582c2abec0c"
+    ],
+    "dominant_created_by": "user",
+    "words": [
+      "カフェ",
+      "休日",
+      "好き",
+      "読書",
+      "静か"
+    ],
+    "source_texts": [
+      "私は休日に静かなカフェで読書をするのが好きです。"
+    ]
+  },
+  {
+    "canonical_key": "好き|家|漫画|読む|雨の日",
+    "representative_thread_id": "thread_cee893ec866c",
+    "occurrence_count": 1,
+    "score": 0.032266458495966696,
+    "group_score": 0.032266458495966696,
+    "member_thread_ids": [
+      "thread_cee893ec866c"
+    ],
+    "dominant_created_by": "assistant",
+    "words": [
+      "好き",
+      "家",
+      "漫画",
+      "読む",
+      "雨の日"
+    ],
+    "source_texts": [
+      "私は雨の日に家で漫画を読むのが好きです。"
+    ]
+  },
+  {
+    "canonical_key": "ジャズ|友人|好き|田中さん",
+    "representative_thread_id": "thread_f8f46ad5f847",
+    "occurrence_count": 1,
+    "score": 0.03125,
+    "group_score": 0.03125,
+    "member_thread_ids": [
+      "thread_f8f46ad5f847"
+    ],
+    "dominant_created_by": "user",
+    "words": [
+      "ジャズ",
+      "友人",
+      "好き",
+      "田中さん"
+    ],
+    "source_texts": [
+      "友人の田中さんはジャズが好きです。"
+    ]
+  },
+  {
+    "canonical_key": "DATE:2026-03-30|公園|花|見つける|黄色",
+    "representative_thread_id": "thread_ec46ed6fe3c1",
+    "occurrence_count": 1,
+    "score": 0.015384615384615385,
+    "group_score": 0.015384615384615385,
+    "member_thread_ids": [
+      "thread_ec46ed6fe3c1"
+    ],
+    "dominant_created_by": "user",
+    "words": [
+      "DATE:2026-03-30",
+      "公園",
+      "花",
+      "見つける",
+      "黄色"
+    ],
+    "source_texts": [
+      "昨日、公園で黄色い花を見つけました。"
+    ]
+  },
+  {
+    "canonical_key": "のりこ|一緒|海|見に行く",
+    "representative_thread_id": "thread_477b2f08e5aa",
+    "occurrence_count": 1,
+    "score": 0.015151515151515152,
+    "group_score": 0.015151515151515152,
+    "member_thread_ids": [
+      "thread_477b2f08e5aa"
+    ],
+    "dominant_created_by": "user",
+    "words": [
+      "のりこ",
+      "一緒",
+      "海",
+      "見に行く"
+    ],
+    "source_texts": [
+      "今度、のりこと一緒に海を見に行こう。"
+    ]
+  }
+]
